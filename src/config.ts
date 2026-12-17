@@ -97,3 +97,15 @@ export function getDeltaRuntimeConfig(): DeltaRuntimeConfig {
     : "https://api.india.delta.exchange";
   return { apiKey, apiSecret, baseUrl };
 }
+
+export interface VoiceRuntimeConfig {
+  elevenLabsApiKey: string;
+  elevenLabsVoiceId: string;
+}
+
+export function getVoiceRuntimeConfig(): VoiceRuntimeConfig {
+  const elevenLabsApiKey = (process.env.ELEVENLABS_API_KEY ?? "").trim();
+  const elevenLabsVoiceId =
+    (process.env.ELEVENLABS_VOICE_ID ?? "").trim() || "21m00Tcm4TlvDq8ikWAM";
+  return { elevenLabsApiKey, elevenLabsVoiceId };
+}

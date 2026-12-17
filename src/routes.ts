@@ -1,11 +1,12 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
-import { getSettings } from "./config.ts";
+import { getSettings, getVoiceRuntimeConfig, getGeminiRuntimeConfig } from "./config.ts";
 import * as delta from "./delta.ts";
 import * as robot from "./robot.ts";
 import * as services from "./services.ts";
 import { store } from "./store.ts";
 import type { BotInstance, Incident, StrategyReturn } from "./store.ts";
+import * as tts from "./tts.ts";
 
 export const VERSION = "0.2.0";
 const STATUS_OK = "ok";
@@ -1130,6 +1131,186 @@ apiRouter.post("/robot/chat", async (req: Request, res: Response) => {
     res.status(502).json({
       detail: err instanceof Error ? err.message : "Robot service error.",
       error_code: "UPSTREAM_ERROR",
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Sentinel Voice & Grounded TTS Audio (/api/v1/robot/*, /reports/:id/audio, /bots/:id/drift/audio)
+// ---------------------------------------------------------------------------
+function sendTtsAudio(
+  req: Request,
+  res: Response,
+  rendered: {
+    audio: Buffer;
+    etag: string;
+    contentType: "audio/wav" | "audio/mpeg";
+    engine: "null" | "elevenlabs";
+    speed: number;
+  },
+  spokenText: string
+): void {
+  const ifNoneMatch = req.headers["if-none-match"];
+  if (ifNoneMatch && ifNoneMatch.replace(/"/g, "") === rendered.etag) {
+    res.status(304).setHeader("ETag", rendered.etag).end();
+    return;
+  }
+  res
+    .status(200)
+    .setHeader("Content-Type", rendered.contentType)
+    .setHeader("ETag", rendered.etag)
+    .setHeader("Cache-Control", "public, max-age=86400")
+    .setHeader("X-TTS-Engine", rendered.engine)
+    .setHeader("X-TTS-Speed", rendered.speed.toFixed(2))
+    .setHeader("X-Spoken-Text", encodeURIComponent(spokenText))
+    .send(rendered.audio);
+}
+
+apiRouter.get("/robot/voice/status", (_req: Request, res: Response) => {
+  const voiceCfg = getVoiceRuntimeConfig();
+  const geminiCfg = getGeminiRuntimeConfig();
+  const svc = tts.getSpeechService();
+  const bots = store.listBots("USR_AARAV");
+  const primaryBotId = bots[0]?.bot_id ?? "BOT_DEMO_01";
+  const latestIncidents = store.listIncidents(primaryBotId, 1);
+
+  res.json({
+    engine: svc.engine.name,
+    elevenlabs_configured: Boolean(voiceCfg.elevenLabsApiKey),
+    gemini_configured: Boolean(geminiCfg.apiKey),
+    grounded_guard: true,
+    default_bot_id: primaryBotId,
+    default_report_id: latestIncidents[0]?.incident_id ?? null,
+    endpoints: [
+      "/api/v1/robot/audio",
+      `/api/v1/bots/${primaryBotId}/drift/audio`,
+      latestIncidents[0]
+        ? `/api/v1/reports/${latestIncidents[0].incident_id}/audio`
+        : "/api/v1/reports/{report_id}/audio",
+    ],
+  });
+});
+
+apiRouter.post("/robot/audio", async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const rawText = typeof body.text === "string" ? body.text.trim() : "";
+  if (!rawText || rawText.length > 1500) {
+    res.status(422).json({ detail: "text must be between 1 and 1500 characters." });
+    return;
+  }
+
+  const demo = body.demo === true;
+  const text = demo ? `Demo data. ${rawText}` : rawText;
+  const guardState =
+    typeof body.guard_state === "string" ? body.guard_state : "normal";
+  const speed = tts.speedForGuardState(guardState);
+  const facts =
+    body.facts && typeof body.facts === "object" && !Array.isArray(body.facts)
+      ? (body.facts as Record<string, unknown>)
+      : null;
+
+  try {
+    const rendered = await tts.getSpeechService().render({ text, speed, facts });
+    sendTtsAudio(req, res, rendered, text);
+  } catch (err) {
+    if (err instanceof tts.UngroundedNumberError) {
+      res.status(500).json({ detail: err.message });
+      return;
+    }
+    res.status(502).json({
+      detail: err instanceof Error ? err.message : "TTS synthesis failed.",
+    });
+  }
+});
+
+apiRouter.get("/reports/:reportId/audio", async (req: Request, res: Response) => {
+  const reportId = parseIntParam(String(req.params.reportId));
+  if (reportId === null) {
+    res.status(422).json({ detail: "Invalid report_id" });
+    return;
+  }
+  const incident = store.getIncident(reportId);
+  if (!incident) {
+    res.status(404).json({ detail: `Unknown report ${reportId}` });
+    return;
+  }
+
+  let facts: Record<string, unknown> = {};
+  if (incident.facts_json) {
+    try {
+      facts = JSON.parse(incident.facts_json) as Record<string, unknown>;
+    } catch {
+      facts = {};
+    }
+  }
+  const demo = req.query.demo === "true" || req.query.demo === "1";
+  const narration = incident.report_text ? incident.report_text.trim() : "";
+  if (!narration) {
+    res.status(404).json({ detail: `Report ${reportId} has no narration.` });
+    return;
+  }
+
+  const built = tts.incidentNarration({ narration, facts, demo });
+  try {
+    const rendered = await tts.getSpeechService().render({
+      text: built.text,
+      facts: built.facts,
+    });
+    sendTtsAudio(req, res, rendered, built.text);
+  } catch (err) {
+    if (err instanceof tts.UngroundedNumberError) {
+      res.status(500).json({ detail: err.message });
+      return;
+    }
+    res.status(502).json({
+      detail: err instanceof Error ? err.message : "Report audio synthesis failed.",
+    });
+  }
+});
+
+apiRouter.get("/bots/:botId/drift/audio", async (req: Request, res: Response) => {
+  const botId = String(req.params.botId);
+  const bot = store.getBot(botId);
+  if (!bot) {
+    res.status(404).json({ detail: `Unknown bot '${botId}'` });
+    return;
+  }
+
+  const drift = driftForBot(bot);
+  const zoneLower = (drift.zone || "").toLowerCase();
+  const state =
+    drift.status === STATUS_INSUFFICIENT || !drift.window_complete
+      ? "COLLECTING"
+      : zoneLower === "pause" || bot.status === "PAUSED"
+      ? "pause"
+      : zoneLower === "throttle" || bot.status === "THROTTLED"
+      ? "throttle"
+      : "normal";
+
+  const demo = req.query.demo === "true" || req.query.demo === "1";
+  const built = tts.driftNarration({
+    state,
+    fills: drift.observed_trades,
+    window: drift.window_trades,
+    z: drift.score,
+    demo,
+  });
+  const speed = tts.speedForGuardState(state);
+
+  try {
+    const rendered = await tts.getSpeechService().render({
+      text: built.text,
+      speed,
+      facts: built.facts,
+    });
+    sendTtsAudio(req, res, rendered, built.text);
+  } catch (err) {
+    if (err instanceof tts.UngroundedNumberError) {
+      res.status(500).json({ detail: err.message });
+      return;
+    }
+    res.status(502).json({
+      detail: err instanceof Error ? err.message : "Drift audio synthesis failed.",
     });
   }
 });

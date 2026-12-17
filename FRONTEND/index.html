@@ -2302,6 +2302,13 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
       .dd-stage p{font-size:12px;color:#b8c3d1;line-height:1.4}
       .dd-stage small{display:inline-block;margin-top:7px;font-size:11px;color:#b7ff7a;font-variant-numeric:tabular-nums}
       @media(max-width:960px){.dd-main{grid-template-columns:1fr}.dd-side-col{min-height:360px}}
+      /* ---------- Ask Sentinel Voice Controls ---------- */
+      .vbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+      .vbar button{font-size:11px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);cursor:pointer;box-shadow:none !important}
+      .vbar button:hover{border-color:rgba(157,255,69,.5);background:rgba(157,255,69,.1)}
+      .vbar button.on{border-color:rgba(157,255,69,.6);background:rgba(157,255,69,.16);color:#eaffd7}
+      .vbar button.rec{border-color:rgba(255,95,95,.7);background:rgba(255,95,95,.18);color:#ffd2d2}
+      .vstat{font-size:11px;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
 </style>
   </head>
   <body>
@@ -2504,13 +2511,21 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
                   <input
                     id="aq"
                     type="text"
-                    placeholder="Or describe it, e.g. I keep losing on Thursdays"
+                    placeholder="Ask anything or use mic, e.g. How is my BTC bot drifting?"
                     aria-label="Describe your trading problem"
                   /><button id="ab">Ask</button>
                 </div>
+                <div class="vbar" aria-label="Robot voice controls">
+                  <button type="button" id="vMute" class="on" aria-pressed="true">🔊 Voice ON</button>
+                  <button type="button" id="vMic">🎙 Speak</button>
+                  <button type="button" id="vReplay">↺ Replay</button>
+                  <button type="button" id="vStop">■ Stop</button>
+                  <button type="button" id="vDrift">Narrate Drift</button>
+                  <button type="button" id="vInc">Narrate Incident</button>
+                  <span class="vstat" id="vStat">Voice ready</span>
+                </div>
                 <div class="say" id="say" aria-live="polite">
-                  Hi, I’m Sentinel. Tell me what keeps going wrong in your
-                  F&amp;O trading and I’ll show you why it happens.
+                  Hi, I’m Sentinel. Ask me any question and I’ll speak the answer and show how your risk guardrails respond.
                 </div>
                 <canvas
                   id="story"
@@ -4459,22 +4474,389 @@ void main(){
           );
         }
         let job = 0;
-        function speak(txt, cb) {
+        const voiceState = {
+          muted: false,
+          serverEngine: "null",
+          geminiConfigured: false,
+          defaultBotId: "BOT_DEMO_01",
+          defaultReportId: 1,
+          lastText: "",
+          lastSpeed: 1.0,
+          activeAudio: null,
+          activeAudioUrl: null,
+          sessionId: "sess_" + Math.random().toString(36).slice(2, 12),
+          recognizing: false,
+        };
+
+        const vMute = $("#vMute"),
+          vMic = $("#vMic"),
+          vReplay = $("#vReplay"),
+          vStop = $("#vStop"),
+          vDrift = $("#vDrift"),
+          vInc = $("#vInc"),
+          vStat = $("#vStat");
+
+        function currentGuardState() {
+          const m = window.SA?.mode || "normal";
+          if (m === "pause") return { state: "pause", speed: 0.9 };
+          if (m === "lock") return { state: "throttle", speed: 0.95 };
+          return { state: "normal", speed: 1.0 };
+        }
+
+        function setVoiceStatus(msg) {
+          if (vStat) vStat.textContent = msg;
+        }
+
+        function pickVoice() {
+          if (!("speechSynthesis" in window)) return null;
+          const voices = window.speechSynthesis.getVoices() || [];
+          return (
+            voices.find((v) => /en[-_](IN|US|GB)/i.test(v.lang) && /natural|google|samantha|daniel|neural/i.test(v.name)) ||
+            voices.find((v) => /^en/i.test(v.lang)) ||
+            voices[0] ||
+            null
+          );
+        }
+
+        if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+          window.speechSynthesis.onvoiceschanged = () => pickVoice();
+        }
+
+        function stopVoice() {
+          if ("speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (_) {}
+          }
+          if (voiceState.activeAudio) {
+            try {
+              voiceState.activeAudio.pause();
+              voiceState.activeAudio.currentTime = 0;
+            } catch (_) {}
+            voiceState.activeAudio = null;
+          }
+          if (voiceState.activeAudioUrl) {
+            URL.revokeObjectURL(voiceState.activeAudioUrl);
+            voiceState.activeAudioUrl = null;
+          }
+          if (R.mode === "speak") R.mode = "idle";
+        }
+
+        let ttsUnlocked = false;
+        function unlockVoice() {
+          if (voiceState.muted || !("speechSynthesis" in window)) return;
+          try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            if (!ttsUnlocked) {
+              const prime = new SpeechSynthesisUtterance(" ");
+              prime.volume = 0;
+              window.speechSynthesis.speak(prime);
+              ttsUnlocked = true;
+            }
+          } catch (_) {}
+        }
+
+        function speakWithBrowserTts(txt, speed, myJob, onFinish) {
+          if (!("speechSynthesis" in window)) {
+            onFinish && onFinish();
+            return;
+          }
+          try {
+            window.speechSynthesis.cancel();
+            const utt = new SpeechSynthesisUtterance(txt);
+            const v = pickVoice();
+            if (v) utt.voice = v;
+            utt.lang = v?.lang || "en-US";
+            utt.rate = Math.max(0.75, Math.min(1.25, speed));
+            utt.pitch = 1.0;
+
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              clearInterval(keepAlive);
+              if (myJob === job) {
+                R.mode = "idle";
+                R.happy = performance.now() + 1500;
+                setVoiceStatus(`Spoken (${speed.toFixed(2)}×)`);
+              }
+              onFinish && onFinish();
+            };
+            // Keep long Chrome/Safari utterances alive
+            const keepAlive = setInterval(() => {
+              if (myJob !== job || done) {
+                clearInterval(keepAlive);
+                return;
+              }
+              if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+              }
+            }, 3000);
+
+            utt.onstart = () => {
+              if (myJob === job) {
+                R.mode = "speak";
+                setVoiceStatus(`Speaking (${speed.toFixed(2)}×)…`);
+              }
+            };
+            utt.onend = finish;
+            utt.onerror = finish;
+            window.speechSynthesis.speak(utt);
+            setVoiceStatus(`Speaking (${speed.toFixed(2)}×)…`);
+          } catch (_) {
+            onFinish && onFinish();
+          }
+        }
+
+        async function playBackendAudioOrSpeech(txt, speed, myJob, onFinish, endpointUrl) {
+          const g = currentGuardState();
+          const targetSpeed = speed ?? g.speed;
+          if (voiceState.muted) {
+            setVoiceStatus("Voice muted");
+            onFinish && onFinish();
+            return;
+          }
+
+          if (voiceState.serverEngine === "elevenlabs" || endpointUrl) {
+            try {
+              const res = endpointUrl
+                ? await fetch(endpointUrl, { cache: "no-store" })
+                : await fetch("/api/v1/robot/audio", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text: txt, guard_state: g.state }),
+                  });
+              if (myJob !== job) return;
+              if (res.ok) {
+                const engine = res.headers.get("X-TTS-Engine") || "null";
+                const hdrSpeed = Number(res.headers.get("X-TTS-Speed")) || targetSpeed;
+                const spokenHeader = res.headers.get("X-Spoken-Text");
+                const resolvedText = spokenHeader ? decodeURIComponent(spokenHeader) : txt;
+                if (endpointUrl && resolvedText) {
+                  voiceState.lastText = resolvedText;
+                  say.textContent = resolvedText;
+                }
+                voiceState.lastSpeed = hdrSpeed;
+
+                if (engine === "elevenlabs") {
+                  const blob = await res.blob();
+                  if (myJob !== job) return;
+                  const url = URL.createObjectURL(blob);
+                  voiceState.activeAudioUrl = url;
+                  const audio = new Audio(url);
+                  voiceState.activeAudio = audio;
+                  R.mode = "speak";
+                  setVoiceStatus(`Speaking via ElevenLabs (${hdrSpeed.toFixed(2)}×)…`);
+                  audio.onended = () => {
+                    if (voiceState.activeAudioUrl === url) {
+                      URL.revokeObjectURL(url);
+                      voiceState.activeAudioUrl = null;
+                    }
+                    voiceState.activeAudio = null;
+                    if (myJob === job) {
+                      R.mode = "idle";
+                      R.happy = performance.now() + 1500;
+                      setVoiceStatus(`Spoken (${hdrSpeed.toFixed(2)}×)`);
+                    }
+                    onFinish && onFinish();
+                  };
+                  audio.onerror = () => {
+                    speakWithBrowserTts(resolvedText, hdrSpeed, myJob, onFinish);
+                  };
+                  await audio.play();
+                  return;
+                }
+                // Server uses NullEngine WAV -> speak actual audible words via browser speechSynthesis
+                speakWithBrowserTts(resolvedText, hdrSpeed, myJob, onFinish);
+                return;
+              }
+            } catch (_) {}
+          } else {
+            // Warm server TTS cache/ETag in background while speaking synchronously
+            fetch("/api/v1/robot/audio", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: txt, guard_state: g.state }),
+            }).catch(() => {});
+          }
+
+          speakWithBrowserTts(txt, targetSpeed, myJob, onFinish);
+        }
+
+        function speak(txt, cb, opts = {}) {
+          stopVoice();
           const id = ++job;
+          const g = currentGuardState();
+          const speed = opts.speed ?? g.speed;
+          voiceState.lastText = txt;
+          voiceState.lastSpeed = speed;
           say.textContent = "";
           R.mode = "speak";
-          let i = 0;
-          (function s() {
-            if (id != job) return;
-            i += 2;
-            say.textContent = txt.slice(0, i);
-            if (i < txt.length) setTimeout(s, rm ? 0 : 18);
-            else {
+
+          let audioDone = voiceState.muted;
+          let typeDone = false;
+          const finishIfBothDone = () => {
+            if (id !== job) return;
+            if (audioDone && typeDone) {
               R.mode = "idle";
               R.happy = performance.now() + 1500;
               cb && cb();
             }
+          };
+
+          if (!voiceState.muted) {
+            playBackendAudioOrSpeech(
+              txt,
+              speed,
+              id,
+              () => {
+                audioDone = true;
+                finishIfBothDone();
+              },
+              opts.endpointUrl,
+            );
+          }
+
+          let i = 0;
+          (function s() {
+            if (id != job) return;
+            i += 3;
+            say.textContent = txt.slice(0, i);
+            if (i < txt.length) setTimeout(s, rm ? 0 : 18);
+            else {
+              typeDone = true;
+              if (audioDone) {
+                R.mode = "idle";
+                R.happy = performance.now() + 1500;
+                cb && cb();
+              }
+            }
           })();
+        }
+
+        fetch("/api/v1/robot/voice/status")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((st) => {
+            if (!st) return;
+            voiceState.serverEngine = st.engine || "null";
+            voiceState.geminiConfigured = Boolean(st.gemini_configured);
+            if (st.default_bot_id) voiceState.defaultBotId = st.default_bot_id;
+            if (st.default_report_id) voiceState.defaultReportId = st.default_report_id;
+            setVoiceStatus(
+              st.engine === "elevenlabs"
+                ? "Voice: ElevenLabs ready"
+                : "Voice: Speech ready",
+            );
+          })
+          .catch(() => {});
+
+        if (vMute) {
+          vMute.onclick = () => {
+            voiceState.muted = !voiceState.muted;
+            vMute.classList.toggle("on", !voiceState.muted);
+            vMute.setAttribute("aria-pressed", String(!voiceState.muted));
+            vMute.textContent = voiceState.muted ? "🔇 Muted" : "🔊 Voice ON";
+            if (voiceState.muted) {
+              stopVoice();
+              setVoiceStatus("Voice muted");
+            } else {
+              unlockVoice();
+              setVoiceStatus("Voice ready");
+            }
+          };
+        }
+        if (vStop) {
+          vStop.onclick = () => {
+            job++;
+            stopVoice();
+            setVoiceStatus("Stopped");
+          };
+        }
+        if (vReplay) {
+          vReplay.onclick = () => {
+            unlockVoice();
+            const txt = voiceState.lastText || say.textContent.trim();
+            if (txt) speak(txt);
+          };
+        }
+        if (vDrift) {
+          vDrift.onclick = () => {
+            unlockVoice();
+            camTo("head");
+            showTab("ask");
+            R.nod = performance.now();
+            const id = ++job;
+            stopVoice();
+            say.textContent = "Reading live Divergence Guard drift status…";
+            playBackendAudioOrSpeech(
+              "",
+              undefined,
+              id,
+              () => camTo("front"),
+              `/api/v1/bots/${encodeURIComponent(voiceState.defaultBotId)}/drift/audio`,
+            );
+          };
+        }
+        if (vInc) {
+          vInc.onclick = () => {
+            unlockVoice();
+            camTo("head");
+            showTab("ask");
+            R.nod = performance.now();
+            const id = ++job;
+            stopVoice();
+            say.textContent = "Reading stored incident report narration…";
+            playBackendAudioOrSpeech(
+              "",
+              undefined,
+              id,
+              () => camTo("front"),
+              `/api/v1/reports/${encodeURIComponent(voiceState.defaultReportId)}/audio`,
+            );
+          };
+        }
+        if (vMic) {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            vMic.disabled = true;
+            vMic.title = "Speech recognition is not supported in this browser";
+          } else {
+            const rec = new SR();
+            rec.lang = "en-US";
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            rec.onstart = () => {
+              voiceState.recognizing = true;
+              vMic.classList.add("rec");
+              vMic.textContent = "● Listening…";
+              R.mode = "think";
+              setVoiceStatus("Listening…");
+            };
+            rec.onresult = (ev) => {
+              const transcript = ev.results?.[0]?.[0]?.transcript?.trim();
+              if (transcript) {
+                aq.value = transcript;
+                free();
+              }
+            };
+            rec.onerror = () => {
+              setVoiceStatus("Mic unavailable");
+            };
+            rec.onend = () => {
+              voiceState.recognizing = false;
+              vMic.classList.remove("rec");
+              vMic.textContent = "🎙 Speak";
+              if (R.mode === "think") R.mode = "idle";
+            };
+            vMic.onclick = () => {
+              unlockVoice();
+              if (voiceState.recognizing) rec.stop();
+              else {
+                stopVoice();
+                rec.start();
+              }
+            };
+          }
         }
         const n = (i) => {
           const s = Math.sin(i * 12.9898 + 7.3) * 43758.5453;
@@ -4606,6 +4988,7 @@ void main(){
           })(performance.now());
         }
         function ask(k) {
+          unlockVoice();
           const sc = SC[k];
           camTo("head");
           showTab("ask");
@@ -4619,6 +5002,7 @@ void main(){
           R.mode = "think";
           R.nod = performance.now();
           job++;
+          stopVoice();
           say.textContent =
             "Thinking through how this plays out for an F&O trader…";
           setTimeout(
@@ -4641,7 +5025,7 @@ void main(){
                   g.onclick = sc.act;
                 }
               }),
-            rm ? 0 : 1300,
+            rm ? 0 : 450,
           );
         }
         document
@@ -4654,24 +5038,79 @@ void main(){
           /expiry|thursday|tuesday|gamma|weekly/i,
           /stop|pause|switch|panic|turn off|quit/i,
         ];
-        function free() {
+        async function buildLiveFallbackReply(q) {
+          const ql = q.toLowerCase();
+          if (/delta|btc|eth|sol|chart|pattern|price|market|rsi|ema|breakout/i.test(ql)) {
+            try {
+              const d = await fetch("/api/delta/desk?symbol=BTCUSD&resolution=15m&limit=40").then((r) => r.json());
+              if (d?.ticker?.close) {
+                const topPat = d.analysis?.patterns?.[0]?.name || "no active trigger";
+                return `BTCUSD on Delta Exchange is currently trading at ${Math.round(d.ticker.close)} dollars in a ${d.analysis?.market_regime?.label || "live"} regime. Latest pattern on the 15-minute chart: ${topPat}.`;
+              }
+            } catch (_) {}
+          }
+          if (/bot|guard|incident|score|status|health|hello|hi|help/i.test(ql)) {
+            try {
+              const dr = await fetch(`/api/v1/bots/${encodeURIComponent(voiceState.defaultBotId)}/drift`).then((r) => r.json());
+              if (dr?.bot_id) {
+                const scoreTxt = dr.score !== null ? `drift score ${dr.score}` : "collecting fills";
+                return `Sentinel is monitoring ${dr.bot_id}, currently ${dr.bot_state?.status || "active"} with ${scoreTxt} across ${dr.observed_trades} of ${dr.window_trades} trades. You can also ask me about position sizing, Fit Passport, Divergence Guard, or Delta chart patterns.`;
+              }
+            } catch (_) {}
+          }
+          return "I heard your question. Sentinel checks Fit Passport drawdown limits before launch and tracks rolling 20-trade Divergence Guard drift scores after launch. Try asking about position sizing, Fit Passport, expiry risk, or live BTCUSD patterns.";
+        }
+        async function free() {
+          unlockVoice();
           const q = aq.value.trim();
           if (!q) return;
-          const k = KW.findIndex((r) => r.test(q));
           aq.value = "";
           aq.blur();
-          if (k >= 0) ask(k);
-          else {
-            document
-              .querySelectorAll(".chips button")
-              .forEach((b) => b.classList.remove("on"));
-            R.nod = performance.now();
-            $("#fix").innerHTML = "";
-            $("#story").style.opacity = 0;
-            speak(
-              "I can explain five things well: sizing up after a loss, choosing an algo that fits you, a bot that stopped working, expiry days, and switching a bot off after a loss. Pick one above or use those words.",
-            );
+          camTo("head");
+          showTab("ask");
+          document
+            .querySelectorAll(".chips button")
+            .forEach((b) => b.classList.remove("on"));
+          $("#fix").innerHTML = "";
+          $("#story").style.opacity = 0;
+          $("#go").style.display = "none";
+          R.mode = "think";
+          R.nod = performance.now();
+          stopVoice();
+          say.textContent = "Thinking through your question…";
+
+          // Try live Gemini AI assistant first if configured
+          try {
+            const chatRes = await fetch("/api/v1/robot/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: q,
+                session_id: voiceState.sessionId,
+                ui_context: {
+                  passport_capital_inr: Number($("#cap")?.value || 3) * 1e5,
+                  passport_lots: Number($("#lots")?.value || 3),
+                  guard_status: window.SA?.mode || "normal",
+                },
+              }),
+            });
+            if (chatRes.ok) {
+              const chatJson = await chatRes.json();
+              if (chatJson?.reply) {
+                speak(chatJson.reply, () => camTo("front"));
+                return;
+              }
+            }
+          } catch (_) {}
+
+          // Deterministic scenario or live telemetry fallback — always speaks!
+          const k = KW.findIndex((r) => r.test(q));
+          if (k >= 0) {
+            ask(k);
+            return;
           }
+          const reply = await buildLiveFallbackReply(q);
+          speak(reply, () => camTo("front"));
         }
         $("#ab").onclick = free;
         aq.addEventListener("keydown", (e) => {

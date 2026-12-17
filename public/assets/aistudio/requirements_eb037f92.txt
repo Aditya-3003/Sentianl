@@ -1,0 +1,4 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+# optional, only if you use that engine:
+# piper-tts>=1.2        # local neural TTS (GPL-3.0)
