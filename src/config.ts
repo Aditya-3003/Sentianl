@@ -14,28 +14,6 @@ export interface Settings {
   guardWindowTrades: number;
   guardThrottleZ: number;
   guardPauseZ: number;
-  geminiModel: string;
-}
-
-export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
-
-const DEPRECATED_GEMINI_MODELS = new Set([
-  "gemini-1.5-flash",
-  "gemini-1.5-pro",
-  "gemini-pro",
-  "gemini-2.0-flash",
-  "gemini-2.0-pro",
-  "gemini-2.0-flash-thinking",
-]);
-
-export function getGeminiRuntimeConfig(): { apiKey: string; model: string } {
-  const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
-  const rawModel = (process.env.GEMINI_MODEL ?? "").trim();
-  const model =
-    rawModel && !DEPRECATED_GEMINI_MODELS.has(rawModel.toLowerCase())
-      ? rawModel
-      : DEFAULT_GEMINI_MODEL;
-  return { apiKey, model };
 }
 
 function parseNumber(raw: string | undefined, fallback: number): number {
@@ -81,7 +59,6 @@ export function getSettings(): Settings {
     guardWindowTrades: parseNumber(process.env.SENTINEL_GUARD_WINDOW_TRADES, 20),
     guardThrottleZ: parseNumber(process.env.SENTINEL_GUARD_THROTTLE_Z, 1.8),
     guardPauseZ: parseNumber(process.env.SENTINEL_GUARD_PAUSE_Z, 2.8),
-    geminiModel: getGeminiRuntimeConfig().model,
   };
 
   return cachedSettings;

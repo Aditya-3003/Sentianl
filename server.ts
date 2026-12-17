@@ -26,7 +26,7 @@ const app = express();
 app.use(
   cors({
     origin: settings.corsOrigins.length ? settings.corsOrigins : true,
-    methods: ["GET", "POST", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "OPTIONS"],
     credentials: false,
   })
 );
@@ -34,6 +34,9 @@ app.use(express.json());
 
 if (fs.existsSync(PUBLIC_DIR)) {
   app.use(express.static(PUBLIC_DIR));
+}
+if (fs.existsSync(FRONTEND_DIR)) {
+  app.use(express.static(FRONTEND_DIR));
 }
 
 app.use("/api", uiApiRouter);
@@ -48,6 +51,13 @@ if (frontendHtml) {
 
   app.get("/demo", (_req: Request, res: Response) => {
     res.sendFile(frontendHtml);
+  });
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method === "GET" && !req.path.startsWith("/api")) {
+      return res.sendFile(frontendHtml);
+    }
+    next();
   });
 } else {
   app.get("/", (_req: Request, res: Response) => {
