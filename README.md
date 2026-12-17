@@ -1,4 +1,0 @@
-# SENTINEL
-# Sentianl
-
-Accountable algos for F&O traders — Fit Passport and Divergence Guard.
