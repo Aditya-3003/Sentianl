@@ -70,6 +70,10 @@
         transform: translateX(-50%);
         z-index: 5;
         display: flex;
+        align-items: center;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        white-space: nowrap;
         gap: 4px;
         padding: 5px;
         border: 1px solid var(--line);
@@ -2149,6 +2153,8 @@
           top: calc(8px + env(safe-area-inset-top, 0px));
           width: calc(100% - 20px);
           justify-content: space-around;
+          overflow-x: auto;
+          scrollbar-width: none;
           gap: 0;
           padding: 4px;
         }
@@ -2185,7 +2191,7 @@
       }
 #alertfx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 50%,rgba(255,40,40,.55),rgba(120,0,0,.75));mix-blend-mode:color}
 #alertfx::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(255,50,50,.65)}
-nav.al{animation:npulse .7s ease-in-out infinite;border-color:rgba(255,95,95,.8)}
+nav.alert{animation:npulse .7s ease-in-out infinite;border-color:rgba(255,95,95,.8)}
 nav.lk{border-color:rgba(91,227,154,.8);box-shadow:0 0 24px rgba(91,227,154,.35)}
 @keyframes npulse{50%{box-shadow:0 0 28px rgba(255,70,70,.8)}}
 #ecg{width:96px;height:28px;margin:0 8px 0 4px;align-self:center}
@@ -2212,7 +2218,7 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
 .vd{padding:18px 24px;border-top:1px solid var(--line);color:var(--mute);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 .vd b{color:var(--ok);font-size:clamp(28px,4vw,48px);font-weight:500}
 @media(max-width:700px){#ecg{display:none}#demo{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
-@media(prefers-reduced-motion:reduce){nav.al,body.m-alert .tk{animation:none}}
+@media(prefers-reduced-motion:reduce){nav.alert,body.m-alert .tk{animation:none}}
       .live-flow{display:flex;align-items:stretch;gap:10px;padding:12px 16px 16px;overflow-x:auto}
       .flow-step{flex:1 0 145px;position:relative;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);padding:12px;color:var(--mute);font-size:12px;transition:border-color .2s,background .2s,color .2s}
       .flow-step:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);z-index:1;color:var(--mute);font-size:17px}
@@ -2228,6 +2234,74 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
       .market-grid small{display:block;color:var(--mute);margin-bottom:8px}
       .market-grid canvas{display:block;width:100%;height:190px}
       @media(max-width:700px){.market-grid{grid-template-columns:1fr}.market-head{align-items:flex-start;flex-direction:column}}
+      /* ---------- Delta Chart Pattern Desk ---------- */
+      .dd-shell{margin-top:34px;border:1px solid rgba(170,205,255,.18);border-radius:14px;background:rgba(7,11,17,.84);backdrop-filter:blur(16px);overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,.45)}
+      .dd-shell.dd-fs{position:fixed;inset:16px;z-index:85;margin:0;display:flex;flex-direction:column;overflow:auto;background:#070a10;border-color:rgba(157,255,69,.38);box-shadow:0 0 0 100vmax rgba(3,5,8,.84)}
+      .dd-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(10,15,24,.92)}
+      .dd-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+      .dd-select{appearance:none;background:#0d1420;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+      .dd-tf{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.03)}
+      .dd-tf button,.dd-tab-btn{background:transparent;color:var(--mute);border:0;border-radius:6px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;box-shadow:none !important}
+      .dd-tf button.on,.dd-tab-btn.on{background:rgba(157,255,69,.16);color:#eaffd7;box-shadow:inset 0 0 0 1px rgba(157,255,69,.4) !important}
+      .dd-ov{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#c2cedc}
+      .dd-ov label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+      .dd-ov input{accent-color:#9dff45}
+      .dd-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:6px;border:1px solid var(--line);font-size:12px;color:#cfd9e6;background:rgba(255,255,255,.03)}
+      .dd-badge i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+      .dd-badge.warn i{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+      .dd-badge.err i{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+      .dd-ticker{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+      .dd-ticker>div{background:rgba(8,12,18,.94);padding:12px 16px}
+      .dd-ticker small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+      .dd-ticker b{display:block;margin-top:2px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+      .dd-main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:1px;background:var(--line)}
+      .dd-chart-col{background:rgba(6,9,14,.96);padding:16px 18px;display:flex;flex-direction:column;gap:10px;position:relative}
+      .dd-chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+      .dd-chart-wrap{position:relative;width:100%}
+      #ddCandleCanvas{display:block;width:100%;height:360px;cursor:crosshair}
+      #ddRsiCanvas{display:block;width:100%;height:96px;border-top:1px solid rgba(255,255,255,.07)}
+      .dd-crosshair-bar{min-height:22px;font-size:12px;color:#cdd7e4;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:14px;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+      .dd-side-col{background:rgba(8,12,19,.95);display:flex;flex-direction:column;min-height:480px}
+      .dd-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(12,18,28,.7)}
+      .dd-pane{display:none;padding:14px;overflow-y:auto;max-height:480px;flex:1}
+      .dd-pane.on{display:block}
+      .dd-pat{width:100%;text-align:left;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:8px;padding:11px 13px;margin-bottom:9px;color:var(--fg);cursor:pointer;box-shadow:none !important;transition:border-color .2s,background .2s}
+      .dd-pat:hover,.dd-pat.on{border-color:rgba(157,255,69,.5);background:rgba(157,255,69,.06)}
+      .dd-pat-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+      .dd-pat-name{font-size:14px;font-weight:600}
+      .dd-bias{font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:2px 8px;border-radius:4px;font-weight:600}
+      .dd-bias.bullish{background:rgba(91,227,154,.16);color:#75f3b0}
+      .dd-bias.bearish{background:rgba(255,95,95,.16);color:#ff8f8f}
+      .dd-bias.neutral{background:rgba(255,179,71,.16);color:#ffd08a}
+      .dd-pat-meta{font-size:11px;color:var(--mute);margin-bottom:5px;font-variant-numeric:tabular-nums}
+      .dd-pat-sum{font-size:12px;color:#d2dbe6;line-height:1.45}
+      .dd-pat-fit{margin-top:6px;font-size:11px;color:#a8ff6b;line-height:1.4}
+      .dd-ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .dd-ob-list{display:flex;flex-direction:column;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+      .dd-ob-row{display:flex;justify-content:space-between;padding:4px 8px;border-radius:4px;background:rgba(255,255,255,.025)}
+      .dd-ob-row.bid span:first-child{color:var(--ok)}
+      .dd-ob-row.ask span:first-child{color:var(--bad)}
+      .dd-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+      .dd-kv>div{padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
+      .dd-kv small{display:block;font-size:11px;color:var(--mute)}
+      .dd-kv b{font-size:14px;font-weight:600}
+      .dd-tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin-top:8px}
+      .dd-tbl th,.dd-tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+      .dd-tbl th{color:var(--mute);font-weight:500;font-size:11px;text-transform:uppercase}
+      .dd-pipe-wrap{border-top:1px solid var(--line);padding:16px 18px;background:rgba(9,13,20,.92)}
+      .dd-pipe-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+      .dd-pipe-title h3{font-size:15px;font-weight:600}
+      .dd-pipe-title span{font-size:12px;color:var(--mute)}
+      .dd-pipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+      .dd-stage{position:relative;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+      .dd-stage.live{border-color:rgba(91,227,154,.42);background:rgba(91,227,154,.045)}
+      .dd-stage.ready{border-color:rgba(255,179,71,.38);background:rgba(255,179,71,.045)}
+      .dd-stage.error{border-color:rgba(255,95,95,.45);background:rgba(255,95,95,.05)}
+      .dd-stage b{display:block;font-size:13px;color:var(--fg);margin-bottom:4px}
+      .dd-stage code{display:block;font-size:11px;color:#9cc9ff;word-break:break-word;margin-bottom:6px}
+      .dd-stage p{font-size:12px;color:#b8c3d1;line-height:1.4}
+      .dd-stage small{display:inline-block;margin-top:7px;font-size:11px;color:#b7ff7a;font-variant-numeric:tabular-nums}
+      @media(max-width:960px){.dd-main{grid-template-columns:1fr}.dd-side-col{min-height:360px}}
 </style>
   </head>
   <body>
@@ -2244,7 +2318,8 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
     <nav>
       <a href="#top">Sentinel</a><a href="#gap">The gap</a
       ><a href="#ask">Ask Sentinel</a><a href="#passport">Fit Passport</a
-      ><a href="#guard">Guard</a><a href="#versus">Versus</a><canvas id="ecg" width="192" height="56" aria-hidden="true"></canvas>
+      ><a href="#guard">Guard</a><a href="#versus">Versus</a
+      ><a href="#delta-desk">Delta Desk</a><canvas id="ecg" width="192" height="56" aria-hidden="true"></canvas>
     </nav>
     <main id="top">
       <header class="hero">
@@ -2635,6 +2710,95 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
         </div>
       </section>
       <section id="versus"><div class="wrap"><h2 class="rv">Same bot. Same market. Only one has Sentinel.</h2><p class="lede rv">Both lanes replay the identical return stream from the Guard demo. The left runs unguarded. The right throttles to half size, then pauses, when drift is detected.</p><div class="lab rv"><div class="bar"><button id="vshift">Inject regime shift</button><button class="g" id="vreset">Restart stream</button><span id="vst"></span></div><div class="vs"><div class="ln bad"><h3>Without Sentinel</h3><canvas id="vc1" width="560" height="260"></canvas><b id="vp1">₹0</b><small>Full size all the way down</small></div><div class="ln ok"><h3>With Sentinel</h3><canvas id="vc2" width="560" height="260"></canvas><b id="vp2">₹0</b><small id="vs2">Running at full size</small></div></div><div class="vd"><span>Sentinel has saved</span><b id="vd">₹0</b></div></div></div></section>
+      <section id="delta-desk">
+        <div class="wrap">
+          <h2 class="rv">Delta Chart Pattern Desk: live exchange stream, pattern detection &amp; data pipeline.</h2>
+          <p class="lede rv">
+            Real-time Delta Exchange OHLCV candles, L2 orderbook depth, automated chart pattern recognition, signed account telemetry, and a transparent view of where every live feed is handled and rendered.
+          </p>
+          <div class="dd-shell rv" id="ddShell">
+            <div class="dd-toolbar">
+              <div class="dd-group">
+                <select id="ddSymbol" class="dd-select" aria-label="Select Delta Exchange contract">
+                  <option value="BTCUSD">BTCUSD · Perpetual</option>
+                  <option value="ETHUSD">ETHUSD · Perpetual</option>
+                  <option value="SOLUSD">SOLUSD · Perpetual</option>
+                  <option value="XRPUSD">XRPUSD · Perpetual</option>
+                  <option value="BNBUSD">BNBUSD · Perpetual</option>
+                  <option value="DOGEUSD">DOGEUSD · Perpetual</option>
+                </select>
+                <div class="dd-tf" id="ddTfGroup" role="group" aria-label="Candle timeframe">
+                  <button type="button" data-res="1m">1m</button>
+                  <button type="button" data-res="5m">5m</button>
+                  <button type="button" data-res="15m" class="on">15m</button>
+                  <button type="button" data-res="1h">1h</button>
+                  <button type="button" data-res="4h">4h</button>
+                  <button type="button" data-res="1d">1d</button>
+                </div>
+              </div>
+              <div class="dd-group dd-ov">
+                <label><input type="checkbox" id="ddShowEma" checked /> EMA 9/20/50</label>
+                <label><input type="checkbox" id="ddShowBb" checked /> Bollinger</label>
+                <label><input type="checkbox" id="ddShowSr" checked /> S/R Levels</label>
+                <label><input type="checkbox" id="ddShowPat" checked /> Pattern Pins</label>
+                <label><input type="checkbox" id="ddAutoLive" checked /> Auto 5s</label>
+              </div>
+              <div class="dd-group">
+                <span class="dd-badge" id="ddConnBadge"><i></i><span id="ddConnText">Connecting Delta feed…</span></span>
+                <button type="button" class="g" id="ddRefreshBtn">↻ Refresh</button>
+                <button type="button" class="g" id="ddFsBtn">Expand Desk ↗</button>
+              </div>
+            </div>
+
+            <div class="dd-ticker" aria-label="Live Delta ticker telemetry">
+              <div><small>Last / Mark Price</small><b id="ddLastPrice">–</b></div>
+              <div><small>24h Change</small><b id="ddChange24h">–</b></div>
+              <div><small>24h Range</small><b id="ddRange24h">–</b></div>
+              <div><small>Funding Rate</small><b id="ddFunding">–</b></div>
+              <div><small>Open Interest (USD)</small><b id="ddOiUsd">–</b></div>
+              <div><small>Spread / Latency</small><b id="ddSpreadLat">–</b></div>
+            </div>
+
+            <div class="dd-main">
+              <div class="dd-chart-col">
+                <div class="dd-chart-head">
+                  <span id="ddChartMeta">BTCUSD · 15m · Delta Exchange v2</span>
+                  <span id="ddRegimeTag">Regime: –</span>
+                </div>
+                <div class="dd-chart-wrap">
+                  <canvas id="ddCandleCanvas" aria-label="Live Delta Exchange candlestick and chart pattern canvas"></canvas>
+                  <canvas id="ddRsiCanvas" aria-label="RSI 14 momentum sub-chart"></canvas>
+                </div>
+                <div class="dd-crosshair-bar" id="ddCrosshairBar">
+                  Hover candles to inspect OHLCV, EMA(9/20/50), Bollinger Bands, RSI(14), and pattern triggers.
+                </div>
+              </div>
+
+              <div class="dd-side-col">
+                <div class="dd-tabs" role="tablist">
+                  <button type="button" class="dd-tab-btn on" data-ddtab="patterns">Patterns (<span id="ddPatCount">0</span>)</button>
+                  <button type="button" class="dd-tab-btn" data-ddtab="regime">Indicators</button>
+                  <button type="button" class="dd-tab-btn" data-ddtab="orderbook">Orderbook</button>
+                  <button type="button" class="dd-tab-btn" data-ddtab="account">Delta Account</button>
+                </div>
+
+                <div class="dd-pane on" data-ddpane="patterns" id="ddPanePatterns"></div>
+                <div class="dd-pane" data-ddpane="regime" id="ddPaneRegime"></div>
+                <div class="dd-pane" data-ddpane="orderbook" id="ddPaneOrderbook"></div>
+                <div class="dd-pane" data-ddpane="account" id="ddPaneAccount"></div>
+              </div>
+            </div>
+
+            <div class="dd-pipe-wrap">
+              <div class="dd-pipe-title">
+                <h3>Where real-time data is handled &amp; shown</h3>
+                <span id="ddPipeMeta">Awaiting live Delta Exchange payload…</span>
+              </div>
+              <div class="dd-pipe-grid" id="ddPipeGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
       <footer>
         <div class="wrap">
           <h2 class="rv">Make every algo earn the trader’s trust twice.</h2>
@@ -6172,7 +6336,7 @@ void main(){
     if (m == "lock") SA.flash = 1;
     document.body.classList.remove("m-alert", "m-lock", "m-pause");
     if (m != "normal") document.body.classList.add("m-" + m);
-    $("nav").classList.toggle("al", m == "alert");
+    $("nav").classList.toggle("alert", m == "alert");
     $("nav").classList.toggle("lk", m == "lock" || m == "pause");
     $("#sat").textContent = M[m][0];
     $("#tk").textContent = M[m][1];
@@ -6276,6 +6440,701 @@ void main(){
   const toggle = () => { if (on) return stop(); on = true; $("#demo").textContent = "■ Stop (P)"; go(0); };
   $("#demo").onclick = toggle;
   addEventListener("keydown", (e) => { if (/input|textarea/i.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; if (e.key == "p" || e.key == "P") toggle(); if (e.key == "Escape" && on) stop(); });
+})();
+</script>
+<script>
+/* ---------- Delta Chart Pattern Desk Controller ---------- */
+(() => {
+  const $id = (id) => document.getElementById(id);
+  const symbolEl = $id("ddSymbol");
+  const tfGroup = $id("ddTfGroup");
+  const candleCanvas = $id("ddCandleCanvas");
+  const rsiCanvas = $id("ddRsiCanvas");
+  const shellEl = $id("ddShell");
+  if (!symbolEl || !tfGroup || !candleCanvas || !rsiCanvas || !shellEl) return;
+
+  const state = {
+    symbol: "BTCUSD",
+    resolution: "15m",
+    limit: 80,
+    data: null,
+    account: null,
+    hoverIdx: -1,
+    selectedPatternIdx: -1,
+    isFullscreen: false,
+    controller: null,
+    reqId: 0,
+    activeTab: "patterns",
+  };
+
+  const fmtNum = (v, d = 2) => {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return "–";
+    return Number(v).toLocaleString("en-US", {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d,
+    });
+  };
+  const fmtUsd = (v) => {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return "–";
+    const n = Number(v);
+    if (Math.abs(n) >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+    if (Math.abs(n) >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+    if (Math.abs(n) >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+    return "$" + n.toFixed(2);
+  };
+  const fmtTime = (sec) => {
+    const dt = new Date(sec * 1000);
+    if (state.resolution === "1d") return dt.toISOString().slice(0, 10);
+    return dt.toISOString().slice(5, 16).replace("T", " ");
+  };
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function renderCandles() {
+    const data = state.data;
+    const rect = candleCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = rect.width;
+    const H = rect.height;
+    candleCanvas.width = Math.round(W * dpr);
+    candleCanvas.height = Math.round(H * dpr);
+    const ctx = candleCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const candles = data?.candles || [];
+    if (!candles.length) {
+      ctx.fillStyle = "#8d96a6";
+      ctx.font = '13px "Space Grotesk", system-ui';
+      ctx.fillText("Waiting for live Delta Exchange candles…", 24, H / 2);
+      return;
+    }
+
+    const showEma = $id("ddShowEma").checked;
+    const showBb = $id("ddShowBb").checked;
+    const showSr = $id("ddShowSr").checked;
+    const showPat = $id("ddShowPat").checked;
+
+    const padL = 16, padR = 72, padT = 22, padB = 34;
+    const plotW = Math.max(40, W - padL - padR);
+    const plotH = Math.max(80, H - padT - padB);
+    const n = candles.length;
+    const ind = data.analysis?.indicators || {};
+    const levels = data.analysis?.levels || {};
+
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const c = candles[i];
+      if (c.low < lo) lo = c.low;
+      if (c.high > hi) hi = c.high;
+      if (showBb) {
+        if (ind.bb_lower?.[i] != null && ind.bb_lower[i] < lo) lo = ind.bb_lower[i];
+        if (ind.bb_upper?.[i] != null && ind.bb_upper[i] > hi) hi = ind.bb_upper[i];
+      }
+    }
+    const span = hi - lo || lo * 0.01 || 1;
+    lo -= span * 0.06;
+    hi += span * 0.08;
+
+    const X = (i) => padL + ((i + 0.5) / n) * plotW;
+    const Y = (p) => padT + ((hi - p) / (hi - lo)) * plotH;
+
+    // Price grid
+    ctx.font = '11px "Space Grotesk", system-ui';
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const yy = padT + (g / 4) * plotH;
+      const priceVal = hi - (g / 4) * (hi - lo);
+      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.beginPath();
+      ctx.moveTo(padL, yy);
+      ctx.lineTo(W - padR, yy);
+      ctx.stroke();
+      ctx.fillStyle = "#8d96a6";
+      ctx.textAlign = "left";
+      ctx.fillText(fmtNum(priceVal, priceVal > 100 ? 1 : 4), W - padR + 8, yy + 4);
+    }
+
+    // Volume histogram in bottom 18% of plot
+    const maxVol = Math.max(1, ...candles.map((c) => c.volume || 0));
+    const volMaxH = plotH * 0.18;
+    for (let i = 0; i < n; i++) {
+      const c = candles[i];
+      const vh = ((c.volume || 0) / maxVol) * volMaxH;
+      const cx = X(i);
+      const bw = Math.max(2, (plotW / n) * 0.62);
+      ctx.fillStyle = c.close >= c.open ? "rgba(91,227,154,0.16)" : "rgba(255,95,95,0.16)";
+      ctx.fillRect(cx - bw / 2, padT + plotH - vh, bw, vh);
+    }
+
+    // Support / Resistance horizontal levels
+    if (showSr) {
+      const drawLvl = (price, color, label) => {
+        const y = Y(price);
+        if (y < padT || y > padT + plotH) return;
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = color;
+        ctx.textAlign = "left";
+        ctx.fillText(`${label} ${fmtNum(price, price > 100 ? 1 : 4)}`, padL + 6, y - 4);
+      };
+      (levels.supports || []).forEach((s) => drawLvl(s, "rgba(91,227,154,0.55)", "S"));
+      (levels.resistances || []).forEach((r) => drawLvl(r, "rgba(255,95,95,0.55)", "R"));
+    }
+
+    // Bollinger Bands fill + lines
+    if (showBb && Array.isArray(ind.bb_upper) && Array.isArray(ind.bb_lower)) {
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i < n; i++) {
+        if (ind.bb_upper[i] == null) continue;
+        if (!started) { ctx.moveTo(X(i), Y(ind.bb_upper[i])); started = true; }
+        else ctx.lineTo(X(i), Y(ind.bb_upper[i]));
+      }
+      for (let i = n - 1; i >= 0; i--) {
+        if (ind.bb_lower[i] == null) continue;
+        ctx.lineTo(X(i), Y(ind.bb_lower[i]));
+      }
+      if (started) {
+        ctx.closePath();
+        ctx.fillStyle = "rgba(95,180,255,0.06)";
+        ctx.fill();
+      }
+      const drawSeries = (arr, col, lw = 1.2) => {
+        ctx.beginPath();
+        let on = false;
+        for (let i = 0; i < n; i++) {
+          if (arr[i] == null) continue;
+          if (!on) { ctx.moveTo(X(i), Y(arr[i])); on = true; }
+          else ctx.lineTo(X(i), Y(arr[i]));
+        }
+        if (on) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+      };
+      drawSeries(ind.bb_upper, "rgba(95,180,255,0.45)", 1);
+      drawSeries(ind.bb_lower, "rgba(95,180,255,0.45)", 1);
+    }
+
+    // EMA overlays
+    if (showEma) {
+      const drawLine = (arr, col) => {
+        if (!Array.isArray(arr)) return;
+        ctx.beginPath();
+        let on = false;
+        for (let i = 0; i < n; i++) {
+          if (arr[i] == null) continue;
+          if (!on) { ctx.moveTo(X(i), Y(arr[i])); on = true; }
+          else ctx.lineTo(X(i), Y(arr[i]));
+        }
+        if (on) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      };
+      drawLine(ind.ema9, "#5fb4ff");
+      drawLine(ind.ema20, "#ffb347");
+      drawLine(ind.ema50, "#a98bff");
+    }
+
+    // Candlesticks
+    const cw = Math.max(2.5, (plotW / n) * 0.64);
+    for (let i = 0; i < n; i++) {
+      const c = candles[i];
+      const cx = X(i);
+      const up = c.close >= c.open;
+      const col = up ? "#5be39a" : "#ff5f5f";
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(cx, Y(c.high));
+      ctx.lineTo(cx, Y(c.low));
+      ctx.stroke();
+      const top = Math.min(Y(c.open), Y(c.close));
+      const bot = Math.max(Y(c.open), Y(c.close));
+      ctx.fillRect(cx - cw / 2, top, cw, Math.max(1.8, bot - top));
+    }
+
+    // Pattern Markers
+    if (showPat && Array.isArray(data.analysis?.patterns)) {
+      data.analysis.patterns.forEach((p) => {
+        const i = p.bar_index;
+        if (i < 0 || i >= n) return;
+        const c = candles[i];
+        const cx = X(i);
+        const isSel = state.selectedPatternIdx === i;
+        const col = p.bias === "bullish" ? "#5be39a" : p.bias === "bearish" ? "#ff5f5f" : "#ffb347";
+        const py = p.bias === "bullish" ? Math.min(H - padB - 10, Y(c.low) + 14) : Math.max(padT + 14, Y(c.high) - 14);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(cx, py, isSel ? 6 : 4, 0, Math.PI * 2);
+        ctx.fill();
+        if (isSel) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      });
+    }
+
+    // Active price line
+    const last = candles[n - 1];
+    const lastY = Y(last.close);
+    ctx.save();
+    ctx.setLineDash([2, 3]);
+    ctx.strokeStyle = "rgba(157,255,69,0.55)";
+    ctx.beginPath();
+    ctx.moveTo(padL, lastY);
+    ctx.lineTo(W - padR, lastY);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#9dff45";
+    ctx.fillRect(W - padR + 2, lastY - 9, padR - 4, 18);
+    ctx.fillStyle = "#06080c";
+    ctx.font = '700 11px "Space Grotesk", system-ui';
+    ctx.fillText(fmtNum(last.close, last.close > 100 ? 1 : 4), W - padR + 6, lastY + 4);
+
+    // Time ticks
+    ctx.fillStyle = "#8d96a6";
+    ctx.font = '11px "Space Grotesk", system-ui';
+    ctx.textAlign = "center";
+    const step = Math.max(1, Math.floor(n / 5));
+    for (let i = 0; i < n; i += step) {
+      ctx.fillText(fmtTime(candles[i].time), X(i), H - 10);
+    }
+
+    // Crosshair
+    if (state.hoverIdx >= 0 && state.hoverIdx < n) {
+      const cx = X(state.hoverIdx);
+      const cy = Y(candles[state.hoverIdx].close);
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, padT);
+      ctx.lineTo(cx, padT + plotH);
+      ctx.moveTo(padL, cy);
+      ctx.lineTo(W - padR, cy);
+      ctx.stroke();
+    }
+  }
+
+  function renderRsi() {
+    const data = state.data;
+    const rect = rsiCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = rect.width;
+    const H = rect.height;
+    rsiCanvas.width = Math.round(W * dpr);
+    rsiCanvas.height = Math.round(H * dpr);
+    const ctx = rsiCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const rsi = data?.analysis?.indicators?.rsi14 || [];
+    const n = rsi.length;
+    if (!n) return;
+    const padL = 16, padR = 72, padT = 12, padB = 12;
+    const plotW = Math.max(40, W - padL - padR);
+    const plotH = Math.max(30, H - padT - padB);
+    const X = (i) => padL + ((i + 0.5) / n) * plotW;
+    const Y = (v) => padT + ((100 - v) / 100) * plotH;
+
+    // 70 / 30 lines
+    [30, 50, 70].forEach((lvl) => {
+      const y = Y(lvl);
+      ctx.strokeStyle = lvl === 50 ? "rgba(255,255,255,0.06)" : "rgba(255,179,71,0.25)";
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(W - padR, y);
+      ctx.stroke();
+      ctx.fillStyle = "#8d96a6";
+      ctx.font = '10px "Space Grotesk", system-ui';
+      ctx.fillText(String(lvl), W - padR + 8, y + 3);
+    });
+
+    ctx.beginPath();
+    let on = false;
+    for (let i = 0; i < n; i++) {
+      if (rsi[i] == null) continue;
+      if (!on) { ctx.moveTo(X(i), Y(rsi[i])); on = true; }
+      else ctx.lineTo(X(i), Y(rsi[i]));
+    }
+    if (on) {
+      ctx.strokeStyle = "#9dff45";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    const latestRsi = data?.analysis?.indicators?.latest_rsi14;
+    ctx.fillStyle = "#b8c3d1";
+    ctx.font = '11px "Space Grotesk", system-ui';
+    ctx.fillText(`RSI(14): ${latestRsi != null ? latestRsi.toFixed(1) : "–"}`, padL + 4, 14);
+  }
+
+  function updateCrosshairText(idx) {
+    const bar = $id("ddCrosshairBar");
+    const candles = state.data?.candles || [];
+    const ind = state.data?.analysis?.indicators || {};
+    if (!candles.length) {
+      bar.textContent = "Awaiting candles from Delta Exchange…";
+      return;
+    }
+    const i = idx >= 0 && idx < candles.length ? idx : candles.length - 1;
+    const c = candles[i];
+    const pat = (state.data?.analysis?.patterns || []).find((p) => p.bar_index === i);
+    const parts = [
+      `${fmtTime(c.time)} UTC`,
+      `O ${fmtNum(c.open, 2)}`,
+      `H ${fmtNum(c.high, 2)}`,
+      `L ${fmtNum(c.low, 2)}`,
+      `C ${fmtNum(c.close, 2)}`,
+      `Vol ${fmtNum(c.volume, 0)}`,
+    ];
+    if (ind.ema9?.[i] != null) parts.push(`EMA9 ${fmtNum(ind.ema9[i], 1)}`);
+    if (ind.ema20?.[i] != null) parts.push(`EMA20 ${fmtNum(ind.ema20[i], 1)}`);
+    if (ind.rsi14?.[i] != null) parts.push(`RSI ${fmtNum(ind.rsi14[i], 1)}`);
+    if (pat) parts.push(`Pattern: ${pat.name}`);
+    bar.textContent = parts.join("  ·  ");
+  }
+
+  function renderSidePanels() {
+    const d = state.data;
+    const patternsPane = $id("ddPanePatterns");
+    const regimePane = $id("ddPaneRegime");
+    const obPane = $id("ddPaneOrderbook");
+    const accPane = $id("ddPaneAccount");
+
+    const patterns = d?.analysis?.patterns || [];
+    $id("ddPatCount").textContent = String(patterns.length);
+    patternsPane.replaceChildren();
+    if (!patterns.length) {
+      patternsPane.appendChild(
+        el("p", "dd-pat-sum", "No active candlestick or breakout triggers in the current lookback window. Monitoring next candle close.")
+      );
+    } else {
+      patterns.forEach((p) => {
+        const card = el("button", "dd-pat" + (state.selectedPatternIdx === p.bar_index ? " on" : ""));
+        card.type = "button";
+        const top = el("div", "dd-pat-top");
+        top.appendChild(el("span", "dd-pat-name", p.name));
+        top.appendChild(el("span", "dd-bias " + p.bias, `${p.bias} · ${p.confidence}%`));
+        card.appendChild(top);
+        card.appendChild(
+          el("div", "dd-pat-meta", `${p.category.toUpperCase()} · ${fmtTime(p.time)} UTC · Level ${fmtNum(p.price_level, 2)}`)
+        );
+        card.appendChild(el("div", "dd-pat-sum", p.summary));
+        card.appendChild(el("div", "dd-pat-fit", `Sentinel Fit Note: ${p.sentinel_fit_note}`));
+        card.addEventListener("click", () => {
+          state.selectedPatternIdx = state.selectedPatternIdx === p.bar_index ? -1 : p.bar_index;
+          state.hoverIdx = p.bar_index;
+          renderCandles();
+          updateCrosshairText(p.bar_index);
+          renderSidePanels();
+        });
+        patternsPane.appendChild(card);
+      });
+    }
+
+    // Regime & Indicators pane
+    regimePane.replaceChildren();
+    const ind = d?.analysis?.indicators || {};
+    const lv = d?.analysis?.levels || {};
+    const reg = d?.analysis?.market_regime || {};
+    const kv = el("div", "dd-kv");
+    const addKv = (k, v) => {
+      const box = el("div");
+      box.appendChild(el("small", "", k));
+      box.appendChild(el("b", "", v));
+      kv.appendChild(box);
+    };
+    addKv("Market Regime", reg.label || "–");
+    addKv("RSI (14)", ind.latest_rsi14 != null ? ind.latest_rsi14.toFixed(2) : "–");
+    addKv("ATR (14)", ind.atr14 != null ? `${fmtNum(ind.atr14, 2)} (${ind.atr_pct ?? "–"}%)` : "–");
+    addKv("BB Width %", ind.bb_bandwidth_pct != null ? `${ind.bb_bandwidth_pct}%` : "–");
+    addKv("Volume Ratio", ind.volume_ratio != null ? `${ind.volume_ratio}× avg` : "–");
+    addKv("Range High / Low", `${fmtNum(lv.period_high, 1)} / ${fmtNum(lv.period_low, 1)}`);
+    regimePane.appendChild(kv);
+    regimePane.appendChild(el("p", "dd-pat-sum", `Supports: ${(lv.supports || []).map((v) => fmtNum(v, 1)).join(", ") || "–"}`));
+    regimePane.appendChild(el("p", "dd-pat-sum", `Resistances: ${(lv.resistances || []).map((v) => fmtNum(v, 1)).join(", ") || "–"}`));
+    regimePane.appendChild(el("p", "dd-pat-fit", `Guard Posture: ${reg.guard_posture || "Monitoring"}`));
+
+    // Orderbook pane
+    obPane.replaceChildren();
+    const ob = d?.orderbook;
+    if (!ob) {
+      obPane.appendChild(el("p", "dd-pat-sum", "Orderbook depth unavailable."));
+    } else {
+      obPane.appendChild(
+        el("div", "dd-pat-meta", `Best Bid ${fmtNum(ob.best_bid, 2)} · Best Ask ${fmtNum(ob.best_ask, 2)} · Spread ${fmtNum(ob.spread, 2)} (${fmtNum(ob.spread_bps, 2)} bps)`)
+      );
+      const grid = el("div", "dd-ob-grid");
+      const bidCol = el("div", "dd-ob-list");
+      bidCol.appendChild(el("small", "", "Bids (Buy)"));
+      (ob.bids || []).forEach((lvl) => {
+        const row = el("div", "dd-ob-row bid");
+        row.appendChild(el("span", "", fmtNum(lvl.price, 2)));
+        row.appendChild(el("span", "", fmtNum(lvl.size, 0)));
+        bidCol.appendChild(row);
+      });
+      const askCol = el("div", "dd-ob-list");
+      askCol.appendChild(el("small", "", "Asks (Sell)"));
+      (ob.asks || []).forEach((lvl) => {
+        const row = el("div", "dd-ob-row ask");
+        row.appendChild(el("span", "", fmtNum(lvl.price, 2)));
+        row.appendChild(el("span", "", fmtNum(lvl.size, 0)));
+        askCol.appendChild(row);
+      });
+      grid.append(bidCol, askCol);
+      obPane.appendChild(grid);
+    }
+
+    // Account pane
+    accPane.replaceChildren();
+    const acc = state.account || d?.account;
+    if (!acc) {
+      accPane.appendChild(el("p", "dd-pat-sum", "Checking server-side Delta Exchange key status…"));
+    } else {
+      const box = el("div", "dd-kv");
+      const mk = (k, v) => {
+        const b = el("div");
+        b.appendChild(el("small", "", k));
+        b.appendChild(el("b", "", v));
+        box.appendChild(b);
+      };
+      mk("Key Status", acc.configured ? (acc.authenticated ? "Connected (HMAC)" : "Auth / Upstream Error") : "Not set in Secrets");
+      mk("Balances / Positions", `${acc.balances?.length ?? acc.balances_count ?? 0} / ${acc.positions?.length ?? acc.positions_count ?? 0}`);
+      accPane.appendChild(box);
+      accPane.appendChild(el("p", "dd-pat-sum", acc.message));
+
+      if (acc.balances?.length) {
+        const tbl = el("table", "dd-tbl");
+        const thead = el("thead");
+        const hr = el("tr");
+        ["Asset", "Balance", "Available", "uPnL"].forEach((h) => hr.appendChild(el("th", "", h)));
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+        const tb = el("tbody");
+        acc.balances.forEach((b) => {
+          const r = el("tr");
+          r.appendChild(el("td", "", b.asset_symbol));
+          r.appendChild(el("td", "", fmtNum(b.balance, 4)));
+          r.appendChild(el("td", "", fmtNum(b.available_balance, 4)));
+          r.appendChild(el("td", "", fmtNum(b.unrealized_pnl, 4)));
+          tb.appendChild(r);
+        });
+        tbl.appendChild(tb);
+        accPane.appendChild(tbl);
+      }
+
+      if (acc.positions?.length) {
+        const tbl = el("table", "dd-tbl");
+        const thead = el("thead");
+        const hr = el("tr");
+        ["Symbol", "Size", "Entry", "uPnL"].forEach((h) => hr.appendChild(el("th", "", h)));
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+        const tb = el("tbody");
+        acc.positions.forEach((p) => {
+          const r = el("tr");
+          r.appendChild(el("td", "", p.product_symbol));
+          r.appendChild(el("td", "", String(p.size)));
+          r.appendChild(el("td", "", fmtNum(p.entry_price, 2)));
+          r.appendChild(el("td", "", fmtNum(p.unrealized_pnl, 2)));
+          tb.appendChild(r);
+        });
+        tbl.appendChild(tb);
+        accPane.appendChild(tbl);
+      }
+    }
+  }
+
+  function renderPipeline() {
+    const d = state.data;
+    const grid = $id("ddPipeGrid");
+    const meta = $id("ddPipeMeta");
+    grid.replaceChildren();
+    if (!d) return;
+    meta.textContent = `Last update ${d.fetched_at} · Round-trip ${d.latency_ms} ms · Source ${d.base_url}`;
+    (d.pipeline?.stages || []).forEach((st) => {
+      const card = el("div", `dd-stage ${st.status}`);
+      card.appendChild(el("b", "", st.stage));
+      card.appendChild(el("code", "", st.location));
+      card.appendChild(el("p", "", st.responsibility));
+      card.appendChild(el("small", "", st.metric));
+      grid.appendChild(card);
+    });
+  }
+
+  function renderHeader() {
+    const d = state.data;
+    if (!d) return;
+    const t = d.ticker;
+    const badge = $id("ddConnBadge");
+    const badgeText = $id("ddConnText");
+    badge.classList.remove("warn", "err");
+    if (d.source_status === "live") {
+      badgeText.textContent = d.account?.authenticated
+        ? "Live Market + Signed Account"
+        : "Live Public Feed";
+    } else if (d.source_status === "partial") {
+      badge.classList.add("warn");
+      badgeText.textContent = "Partial Feed";
+    } else {
+      badge.classList.add("err");
+      badgeText.textContent = "Feed Error";
+    }
+
+    $id("ddLastPrice").textContent = t
+      ? `${fmtNum(t.close, t.close > 100 ? 1 : 4)} / ${fmtNum(t.mark_price, t.close > 100 ? 1 : 4)}`
+      : "–";
+    const chgEl = $id("ddChange24h");
+    if (t && t.change_24h_pct != null) {
+      chgEl.textContent = `${t.change_24h_pct >= 0 ? "+" : ""}${t.change_24h_pct.toFixed(2)}%`;
+      chgEl.style.color = t.change_24h_pct >= 0 ? "var(--ok)" : "var(--bad)";
+    } else {
+      chgEl.textContent = "–";
+      chgEl.style.color = "";
+    }
+    $id("ddRange24h").textContent = t ? `${fmtNum(t.low, 1)} – ${fmtNum(t.high, 1)}` : "–";
+    $id("ddFunding").textContent = t && t.funding_rate != null ? `${(t.funding_rate * 100).toFixed(4)}%` : "–";
+    $id("ddOiUsd").textContent = t ? fmtUsd(t.open_interest_usd) : "–";
+    $id("ddSpreadLat").textContent = `${d.orderbook?.spread != null ? fmtNum(d.orderbook.spread, 2) : "–"} · ${d.latency_ms}ms`;
+    $id("ddChartMeta").textContent = `${d.symbol} · ${d.resolution} · ${d.candles.length} bars · ${d.base_url}`;
+    $id("ddRegimeTag").textContent = `Regime: ${d.analysis?.market_regime?.label || "–"}`;
+  }
+
+  async function refreshDesk(fetchAccountToo = false) {
+    if (state.controller) state.controller.abort();
+    state.controller = new AbortController();
+    const reqId = ++state.reqId;
+    try {
+      const url = `/api/delta/desk?symbol=${encodeURIComponent(state.symbol)}&resolution=${encodeURIComponent(state.resolution)}&limit=${state.limit}`;
+      const res = await fetch(url, { cache: "no-store", signal: state.controller.signal });
+      const payload = await res.json();
+      if (reqId !== state.reqId) return;
+      if (!res.ok) throw new Error(payload.detail || `HTTP ${res.status}`);
+      state.data = payload;
+      if (fetchAccountToo || state.activeTab === "account" || !state.account) {
+        try {
+          const accRes = await fetch("/api/delta/account", { cache: "no-store", signal: state.controller.signal });
+          if (accRes.ok) state.account = await accRes.json();
+        } catch (_) {}
+      }
+      renderHeader();
+      renderCandles();
+      renderRsi();
+      updateCrosshairText(state.hoverIdx);
+      renderSidePanels();
+      renderPipeline();
+    } catch (err) {
+      if (err.name === "AbortError" || reqId !== state.reqId) return;
+      const badge = $id("ddConnBadge");
+      badge.classList.add("err");
+      $id("ddConnText").textContent = `Delta error: ${err.message}`;
+    }
+  }
+
+  symbolEl.addEventListener("change", () => {
+    state.symbol = symbolEl.value;
+    state.selectedPatternIdx = -1;
+    state.hoverIdx = -1;
+    refreshDesk(false);
+  });
+
+  tfGroup.querySelectorAll("button[data-res]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tfGroup.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
+      btn.classList.add("on");
+      state.resolution = btn.dataset.res;
+      state.selectedPatternIdx = -1;
+      state.hoverIdx = -1;
+      refreshDesk(false);
+    });
+  });
+
+  ["ddShowEma", "ddShowBb", "ddShowSr", "ddShowPat"].forEach((id) => {
+    $id(id).addEventListener("change", () => {
+      renderCandles();
+      renderRsi();
+    });
+  });
+
+  document.querySelectorAll(".dd-tab-btn[data-ddtab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.ddtab;
+      state.activeTab = target;
+      document.querySelectorAll(".dd-tab-btn").forEach((b) => b.classList.toggle("on", b.dataset.ddtab === target));
+      document.querySelectorAll(".dd-pane").forEach((p) => p.classList.toggle("on", p.dataset.ddpane === target));
+      if (target === "account") refreshDesk(true);
+    });
+  });
+
+  $id("ddRefreshBtn").addEventListener("click", () => refreshDesk(true));
+  $id("ddFsBtn").addEventListener("click", () => {
+    state.isFullscreen = !state.isFullscreen;
+    shellEl.classList.toggle("dd-fs", state.isFullscreen);
+    document.body.style.overflow = state.isFullscreen ? "hidden" : "";
+    $id("ddFsBtn").textContent = state.isFullscreen ? "✕ Close Full Desk" : "Expand Desk ↗";
+    requestAnimationFrame(() => { renderCandles(); renderRsi(); });
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.isFullscreen) {
+      $id("ddFsBtn").click();
+    }
+  });
+
+  candleCanvas.addEventListener("pointermove", (e) => {
+    const candles = state.data?.candles || [];
+    if (!candles.length) return;
+    const rect = candleCanvas.getBoundingClientRect();
+    const padL = 16, padR = 72;
+    const plotW = Math.max(40, rect.width - padL - padR);
+    const rel = (e.clientX - rect.left - padL) / plotW;
+    const idx = Math.max(0, Math.min(candles.length - 1, Math.floor(rel * candles.length)));
+    if (idx !== state.hoverIdx) {
+      state.hoverIdx = idx;
+      renderCandles();
+      updateCrosshairText(idx);
+    }
+  });
+  candleCanvas.addEventListener("pointerleave", () => {
+    state.hoverIdx = -1;
+    renderCandles();
+    updateCrosshairText(-1);
+  });
+
+  window.addEventListener("resize", () => {
+    renderCandles();
+    renderRsi();
+  });
+
+  if (location.pathname === "/delta" || location.pathname === "/delta-desk") {
+    requestAnimationFrame(() => $id("delta-desk")?.scrollIntoView({ behavior: "auto" }));
+  }
+
+  refreshDesk(true);
+  setInterval(() => {
+    if (!document.hidden && $id("ddAutoLive").checked) {
+      refreshDesk(false);
+    }
+  }, 5000);
 })();
 </script>
   </body>

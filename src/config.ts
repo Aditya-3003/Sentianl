@@ -63,3 +63,37 @@ export function getSettings(): Settings {
 
   return cachedSettings;
 }
+
+export interface GeminiRuntimeConfig {
+  apiKey: string;
+  model: string;
+}
+
+export interface DeltaRuntimeConfig {
+  apiKey: string;
+  apiSecret: string;
+  baseUrl: string;
+}
+
+export function getGeminiRuntimeConfig(): GeminiRuntimeConfig {
+  const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
+  const rawModel = (process.env.GEMINI_MODEL ?? "").trim();
+  const model = rawModel || "gemini-2.5-flash";
+  return { apiKey, model };
+}
+
+export function getDeltaRuntimeConfig(): DeltaRuntimeConfig {
+  const apiKey = (process.env.DELTA_API_KEY ?? "").trim();
+  const apiSecret = (process.env.DELTA_API_SECRET ?? "").trim();
+  const rawBase = (process.env.DELTA_API_BASE_URL ?? "").trim();
+  const allowedBases = new Set([
+    "https://api.india.delta.exchange",
+    "https://api.delta.exchange",
+    "https://cdn-ind.testnet.deltaex.org",
+  ]);
+  const normalized = rawBase.replace(/\/+$/, "");
+  const baseUrl = allowedBases.has(normalized)
+    ? normalized
+    : "https://api.india.delta.exchange";
+  return { apiKey, apiSecret, baseUrl };
+}

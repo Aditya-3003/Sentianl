@@ -1,6 +1,8 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import { getSettings } from "./config.ts";
+import * as delta from "./delta.ts";
+import * as robot from "./robot.ts";
 import * as services from "./services.ts";
 import { store } from "./store.ts";
 import type { BotInstance, Incident, StrategyReturn } from "./store.ts";
@@ -1082,6 +1084,88 @@ apiRouter.get("/me", (req: Request, res: Response) => {
 });
 
 // ---------------------------------------------------------------------------
+// Fit Passport AI Robot (/api/v1/robot/*)
+// ---------------------------------------------------------------------------
+apiRouter.get("/robot/health", async (req: Request, res: Response) => {
+  const verify = req.query.verify === "1" || req.query.verify === "true";
+  const result = await robot.checkRobotHealth({ verifyUpstream: verify });
+  res.json(result);
+});
+
+apiRouter.get("/robot/history", (req: Request, res: Response) => {
+  const sessionId =
+    typeof req.query.session_id === "string" ? req.query.session_id : undefined;
+  res.json(robot.getRobotHistory(sessionId));
+});
+
+apiRouter.delete("/robot/history", (req: Request, res: Response) => {
+  const sessionId =
+    typeof req.query.session_id === "string" ? req.query.session_id : undefined;
+  res.json(robot.resetRobotHistory(sessionId));
+});
+
+apiRouter.post("/robot/chat", async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  try {
+    const result = await robot.chatWithRobot({
+      message: typeof body.message === "string" ? body.message : "",
+      sessionId: typeof body.session_id === "string" ? body.session_id : undefined,
+      userId: typeof body.user_id === "string" ? body.user_id : undefined,
+      uiContext:
+        body.ui_context && typeof body.ui_context === "object"
+          ? (body.ui_context as robot.ClientUiContext)
+          : undefined,
+      rateLimitKey: req.ip || "local",
+    });
+    res.json(result);
+  } catch (err) {
+    if (err instanceof robot.RobotServiceError) {
+      res.status(err.statusCode).json({
+        detail: err.message,
+        error_code: err.code,
+        retry_after_seconds: err.retryAfterSeconds ?? null,
+      });
+      return;
+    }
+    res.status(502).json({
+      detail: err instanceof Error ? err.message : "Robot service error.",
+      error_code: "UPSTREAM_ERROR",
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Delta Exchange Chart Pattern Desk (/api/v1/delta/*)
+// ---------------------------------------------------------------------------
+apiRouter.get("/delta/status", async (_req: Request, res: Response) => {
+  res.json(await delta.getDeltaStatus());
+});
+
+apiRouter.get("/delta/desk", async (req: Request, res: Response) => {
+  try {
+    const payload = await delta.getDeltaDeskData({
+      symbol: req.query.symbol,
+      resolution: req.query.resolution,
+      limit: req.query.limit,
+    });
+    res.json(payload);
+  } catch (err) {
+    if (err instanceof delta.DeltaServiceError) {
+      res.status(err.statusCode).json({ detail: err.message, code: err.code });
+      return;
+    }
+    res.status(502).json({
+      detail: err instanceof Error ? err.message : "Delta Desk query failed.",
+    });
+  }
+});
+
+apiRouter.get("/delta/account", async (_req: Request, res: Response) => {
+  const account = await delta.fetchDeltaAccount();
+  res.json(account);
+});
+
+// ---------------------------------------------------------------------------
 // Interactive UI endpoints (/api/*)
 // ---------------------------------------------------------------------------
 export const uiApiRouter = Router();
@@ -1199,5 +1283,36 @@ uiApiRouter.post("/passport/simulate", (req: Request, res: Response) => {
     safe_lots: sim.safe_lots,
     stop_level_inr: sim.stop_level_inr,
   });
+});
+
+// ---------------------------------------------------------------------------
+// Delta Exchange Chart Pattern Desk UI Endpoints (/api/delta/*)
+// ---------------------------------------------------------------------------
+uiApiRouter.get("/delta/status", async (_req: Request, res: Response) => {
+  res.json(await delta.getDeltaStatus());
+});
+
+uiApiRouter.get("/delta/desk", async (req: Request, res: Response) => {
+  try {
+    const payload = await delta.getDeltaDeskData({
+      symbol: req.query.symbol,
+      resolution: req.query.resolution,
+      limit: req.query.limit,
+    });
+    res.json(payload);
+  } catch (err) {
+    if (err instanceof delta.DeltaServiceError) {
+      res.status(err.statusCode).json({ detail: err.message, code: err.code });
+      return;
+    }
+    res.status(502).json({
+      detail: err instanceof Error ? err.message : "Delta Desk query failed.",
+    });
+  }
+});
+
+uiApiRouter.get("/delta/account", async (_req: Request, res: Response) => {
+  const account = await delta.fetchDeltaAccount();
+  res.json(account);
 });
 
