@@ -1,8 +1,0 @@
-.venv/
-.uvcache/
-.env
-__pycache__/
-*.pyc
-.pytest_cache/
-pytest-cache-files-*/
-*.log
