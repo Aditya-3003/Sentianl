@@ -1280,6 +1280,256 @@
         border: 0;
         border-radius: 10px;
       }
+      button.card.card-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        width: 100%;
+        padding: 32px;
+        border: 1px solid rgba(170, 205, 255, 0.2);
+        border-radius: 10px;
+        background: var(--panel);
+        color: var(--fg);
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition:
+          transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+          border-color 0.35s,
+          background 0.35s,
+          box-shadow 0.35s;
+      }
+      button.card.card-btn:hover {
+        transform: translateY(-6px) scale(1.015);
+        border-color: rgba(157, 255, 69, 0.55);
+        background: rgba(15, 22, 29, 0.88);
+        box-shadow:
+          0 24px 70px rgba(0, 0, 0, 0.36),
+          0 0 36px rgba(141, 255, 58, 0.14);
+      }
+      button.card.card-btn:active {
+        transform: translateY(-2px) scale(0.985);
+      }
+      .card-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        border: 1px solid rgba(141, 255, 58, 0.35);
+        background: rgba(141, 255, 58, 0.08);
+        color: #b7ff7a;
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        transition:
+          background 0.25s,
+          transform 0.25s;
+      }
+      button.card.card-btn:hover .card-cta {
+        background: rgba(141, 255, 58, 0.18);
+        transform: translateX(3px);
+      }
+      #cardFsModal {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: none;
+        align-items: stretch;
+        justify-content: stretch;
+        background: rgba(3, 5, 8, 0.86);
+        backdrop-filter: blur(18px);
+      }
+      #cardFsModal.on {
+        display: flex;
+        animation: cardFsFade 0.28s ease forwards;
+      }
+      #cardFsModal.closing {
+        display: flex;
+        animation: cardFsFadeOut 0.22s ease forwards;
+      }
+      @keyframes cardFsFade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes cardFsFadeOut {
+        from {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+      .card-fs-box {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        background:
+          radial-gradient(circle at 18% 12%, rgba(141, 255, 58, 0.11), transparent 46%),
+          radial-gradient(circle at 82% 88%, rgba(58, 215, 255, 0.09), transparent 48%),
+          #070a0e;
+        padding: clamp(20px, 4vw, 48px);
+        animation: cardFsPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      #cardFsModal.closing .card-fs-box {
+        animation: cardFsPopOut 0.22s ease forwards;
+      }
+      @keyframes cardFsPop {
+        from {
+          opacity: 0;
+          transform: scale(0.92) translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+      @keyframes cardFsPopOut {
+        from {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+        to {
+          opacity: 0;
+          transform: scale(0.95) translateY(14px);
+        }
+      }
+      .card-fs-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        max-width: 1240px;
+        width: 100%;
+        margin: 0 auto 24px;
+      }
+      .card-fs-eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #8dff3a;
+        margin-bottom: 8px;
+      }
+      .card-fs-title {
+        font-size: clamp(28px, 4.2vw, 52px);
+        line-height: 1.04;
+        letter-spacing: -0.03em;
+        font-weight: 600;
+      }
+      .card-fs-sub {
+        margin-top: 10px;
+        color: #c1ccd8;
+        font-size: clamp(15px, 1.5vw, 18px);
+        max-width: 680px;
+      }
+      .card-fs-close {
+        position: sticky;
+        top: 0;
+        flex-shrink: 0;
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border-radius: 99px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(14, 18, 24, 0.9);
+        color: var(--fg);
+        font-size: 20px;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+      }
+      .card-fs-close:hover {
+        border-color: #ff6b6b;
+        background: rgba(255, 95, 95, 0.18);
+        color: #fff;
+        transform: rotate(90deg) scale(1.06);
+      }
+      .card-fs-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+        gap: 24px;
+        max-width: 1240px;
+        width: 100%;
+        margin: 0 auto;
+        flex: 1;
+        align-items: start;
+      }
+      .card-fs-stage {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(10, 14, 19, 0.88);
+        overflow: hidden;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+      }
+      .card-fs-stage canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+      }
+      .card-fs-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 12px 16px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .card-fs-side {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .card-fs-step {
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(14, 18, 25, 0.72);
+        animation: cardFsStepIn 0.45s both;
+      }
+      .card-fs-step b {
+        display: block;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--fg);
+        margin-bottom: 4px;
+      }
+      .card-fs-step p {
+        margin: 0;
+        font-size: 14px;
+        color: #b7c0cd;
+        line-height: 1.5;
+      }
+      @keyframes cardFsStepIn {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .card-fs-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 6px;
+      }
+      @media (max-width: 860px) {
+        .card-fs-grid {
+          grid-template-columns: 1fr;
+        }
+      }
       @property --ba {
         syntax: "<angle>";
         inherits: false;
@@ -2080,7 +2330,7 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
             </div>
           </div>
           <div class="two">
-            <div class="card rv">
+            <button type="button" class="g card rv card-btn" data-card="passport" aria-haspopup="dialog" aria-controls="cardFsModal">
               <h3>Fit Passport</h3>
               <div class="t">Algo Marketplace, before you subscribe</div>
               <p>
@@ -2092,8 +2342,9 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
                 The output is a verdict, a safe lot size and a stop-subscription
                 level, written for a trader, not a quant.
               </p>
-            </div>
-            <div class="card rv">
+              <span class="card-cta">Open full-screen view ↗</span>
+            </button>
+            <button type="button" class="g card rv card-btn" data-card="guard" aria-haspopup="dialog" aria-controls="cardFsModal">
               <h3>Divergence Guard</h3>
               <div class="t">Trading Bot, after you deploy</div>
               <p>
@@ -2105,7 +2356,8 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
                 It throttles, then pauses the bot, and a language model writes
                 the incident report. It never places orders itself.
               </p>
-            </div>
+              <span class="card-cta">Open full-screen view ↗</span>
+            </button>
           </div>
         </div>
       </section>
@@ -5055,6 +5307,336 @@ void main(){
             mcx.drawImage(cv2[mi], 0, 0);
           }
         })();
+      })();
+      /* ---------- Full-screen interactive card popups (Fit Passport & Divergence Guard) ---------- */
+      (() => {
+        const cards = [...document.querySelectorAll(".card-btn[data-card]")];
+        if (!cards.length) return;
+
+        const fsModal = document.createElement("div");
+        fsModal.id = "cardFsModal";
+        fsModal.innerHTML = `
+          <div class="card-fs-box" role="dialog" aria-modal="true" aria-labelledby="cardFsTitle">
+            <div class="card-fs-top">
+              <div>
+                <div class="card-fs-eyebrow" id="cardFsEyebrow"></div>
+                <h2 class="card-fs-title" id="cardFsTitle"></h2>
+                <p class="card-fs-sub" id="cardFsSub"></p>
+              </div>
+              <button type="button" class="g card-fs-close" id="cardFsClose" aria-label="Close popup">✕</button>
+            </div>
+            <div class="card-fs-grid">
+              <div class="card-fs-stage">
+                <canvas id="cardFsCanvas" width="800" height="450"></canvas>
+                <div class="card-fs-legend" id="cardFsLegend"></div>
+              </div>
+              <div class="card-fs-side">
+                <div id="cardFsSteps"></div>
+                <div class="card-fs-actions">
+                  <button type="button" id="cardFsJump"></button>
+                  <button type="button" class="g" id="cardFsClose2">Close ✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(fsModal);
+
+        const closeBtn = fsModal.querySelector("#cardFsClose");
+        const closeBtn2 = fsModal.querySelector("#cardFsClose2");
+        const jumpBtn = fsModal.querySelector("#cardFsJump");
+        const eyebrowEl = fsModal.querySelector("#cardFsEyebrow");
+        const titleEl = fsModal.querySelector("#cardFsTitle");
+        const subEl = fsModal.querySelector("#cardFsSub");
+        const stepsEl = fsModal.querySelector("#cardFsSteps");
+        const legendEl = fsModal.querySelector("#cardFsLegend");
+        const cvEl = fsModal.querySelector("#cardFsCanvas");
+        const ctx = cvEl.getContext("2d");
+
+        const DATA = {
+          passport: {
+            eyebrow: "Algo Marketplace · Before you subscribe",
+            title: "Fit Passport",
+            sub: "Stress-test any marketplace strategy across thousands of resampled futures scaled to your exact capital and lot size—before risking a single rupee.",
+            legend: [
+              "Amber dashed: Starting capital",
+              "Red dashed: −25% drawdown limit",
+              "Emerald: Median safe trajectory",
+              "Red paths: Breached −25% limit",
+            ],
+            steps: [
+              {
+                t: "1. Bootstrap the live ledger",
+                p: "Resamples actual recorded daily returns with replacement over a 120-day horizon so fat-tail days appear in realistic clusters.",
+              },
+              {
+                t: "2. Plain-English verdict",
+                p: "Scores breach probability into Strong fit (<12%), Oversized (12–40%), or Mismatch (>40%), never hiding drawdowns behind CAGR.",
+              },
+              {
+                t: "3. Enforced safe ceiling",
+                p: "Computes your maximum safe lot count and exact INR stop-subscription level before the bot is ever allowed to place an order.",
+              },
+            ],
+            jumpText: "Try Fit Passport simulator ↓",
+            jumpTarget: "#passport",
+          },
+          guard: {
+            eyebrow: "Trading Bot · After you deploy",
+            title: "Divergence Guard",
+            sub: "Monitors every live fill against promised expectancy in real time, cutting size to half and pausing automatically when statistical drift hits.",
+            legend: [
+              "Amber line: Throttle threshold (z = 1.8)",
+              "Red line: Auto-pause threshold (z = 2.8)",
+              "Emerald/Amber/Red curve: Live rolling drift z-score",
+            ],
+            steps: [
+              {
+                t: "1. Rolling 20-trade z-score",
+                p: "Measures cumulative return shortfall relative to trade variance so normal bad days stay green while genuine decay stands out fast.",
+              },
+              {
+                t: "2. Automatic throttle & pause",
+                p: "At z ≥ 1.8, lot size drops to 0.5× automatically. At z ≥ 2.8, exposure freezes at 0.0× before tail losses compound.",
+              },
+              {
+                t: "3. Auditable incident report",
+                p: "Logs every trigger score, fill window, and multiplier transition into the database and explains it in plain English.",
+              },
+            ],
+            jumpText: "Watch Divergence Guard live ↓",
+            jumpTarget: "#guard",
+          },
+        };
+
+        // Precompute deterministic demo paths for the popup canvas
+        const simPaths = Array.from({ length: 24 }, (_, p) => {
+          const pts = [1];
+          let v = 1;
+          for (let i = 1; i <= 60; i++) {
+            const s = Math.sin((p + 1) * 19.7 + i * 7.13) * 43758.5453;
+            const u = s - Math.floor(s) - 0.49;
+            v = Math.max(0.45, v * (1 + u * 0.042));
+            pts.push(v);
+          }
+          const minV = Math.min(...pts);
+          return { pts, breached: minV < 0.75 };
+        });
+
+        let activeKind = null;
+        let lastOpener = null;
+        let rafId = 0;
+        let openTime = 0;
+
+        function drawPopupFrame(now) {
+          rafId = 0;
+          if (!activeKind || document.hidden) return;
+          const W = cvEl.width,
+            H = cvEl.height,
+            pad = 36;
+          const elapsed = (now - openTime) / 1000;
+          const prog = Math.min(1, elapsed / 1.8);
+
+          ctx.clearRect(0, 0, W, H);
+          // Grid lines
+          ctx.strokeStyle = "rgba(255,255,255,0.06)";
+          ctx.lineWidth = 1;
+          for (let i = 1; i < 5; i++) {
+            const y = (H * i) / 5;
+            ctx.beginPath();
+            ctx.moveTo(pad, y);
+            ctx.lineTo(W - pad, y);
+            ctx.stroke();
+          }
+
+          if (activeKind === "passport") {
+            const toX = (i) => pad + (i / 60) * (W - pad * 2);
+            const toY = (v) => H - pad - ((v - 0.5) / 0.95) * (H - pad * 2);
+
+            // Threshold lines
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = "rgba(255, 179, 71, 0.75)";
+            ctx.beginPath();
+            ctx.moveTo(pad, toY(1));
+            ctx.lineTo(W - pad, toY(1));
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(255, 95, 95, 0.75)";
+            ctx.beginPath();
+            ctx.moveTo(pad, toY(0.75));
+            ctx.lineTo(W - pad, toY(0.75));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = '500 13px "Space Grotesk", sans-serif';
+            ctx.fillStyle = "#ffb347";
+            ctx.fillText("Starting Capital (1.00×)", pad + 8, toY(1) - 8);
+            ctx.fillStyle = "#ff7676";
+            ctx.fillText("−25% Drawdown Limit", pad + 8, toY(0.75) + 18);
+
+            const maxStep = Math.max(1, Math.floor(prog * 60));
+            const breath = 0.012 * Math.sin(elapsed * 1.8);
+
+            simPaths.forEach((p, idx) => {
+              ctx.beginPath();
+              for (let i = 0; i <= maxStep; i++) {
+                const val = p.pts[i] + (i > 10 ? breath * (idx % 3 === 0 ? 1 : -0.6) : 0);
+                if (i === 0) ctx.moveTo(toX(i), toY(val));
+                else ctx.lineTo(toX(i), toY(val));
+              }
+              ctx.strokeStyle = p.breached
+                ? "rgba(255, 95, 95, 0.55)"
+                : idx === 11
+                  ? "#5be39a"
+                  : "rgba(180, 210, 240, 0.28)";
+              ctx.lineWidth = idx === 11 ? 3 : p.breached ? 1.5 : 1.1;
+              ctx.stroke();
+            });
+          } else {
+            const toX = (i) => pad + (i / 60) * (W - pad * 2);
+            const toY = (z) => H - pad - (z / 3.8) * (H - pad * 2);
+
+            // Threshold lines z=1.8 and z=2.8
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = "rgba(255, 179, 71, 0.85)";
+            ctx.beginPath();
+            ctx.moveTo(pad, toY(1.8));
+            ctx.lineTo(W - pad, toY(1.8));
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(255, 95, 95, 0.85)";
+            ctx.beginPath();
+            ctx.moveTo(pad, toY(2.8));
+            ctx.lineTo(W - pad, toY(2.8));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = '500 13px "Space Grotesk", sans-serif';
+            ctx.fillStyle = "#ffb347";
+            ctx.fillText("z = 1.8 · Auto-Throttle (0.5× size)", pad + 8, toY(1.8) - 8);
+            ctx.fillStyle = "#ff7676";
+            ctx.fillText("z = 2.8 · Auto-Pause (0.0× stopped)", pad + 8, toY(2.8) - 8);
+
+            const cycle = ((elapsed * 0.45) % 1.35);
+            const maxStep = Math.min(60, Math.max(2, Math.floor((Math.min(1, cycle) || 1) * 60)));
+            ctx.beginPath();
+            for (let i = 0; i <= maxStep; i++) {
+              const base =
+                i < 24
+                  ? 0.45 + 0.32 * Math.sin(i * 0.55)
+                  : i < 42
+                    ? 0.7 + ((i - 24) / 18) * 1.45 + 0.15 * Math.sin(i)
+                    : 2.15 + ((i - 42) / 18) * 1.15 + 0.12 * Math.cos(i);
+              const z = Math.max(0.1, Math.min(3.55, base));
+              if (i === 0) ctx.moveTo(toX(i), toY(z));
+              else ctx.lineTo(toX(i), toY(z));
+            }
+            const curZ =
+              maxStep < 24 ? 0.5 : maxStep < 42 ? 2.1 : 3.2;
+            ctx.strokeStyle =
+              curZ >= 2.8 ? "#ff5f5f" : curZ >= 1.8 ? "#ffb347" : "#5be39a";
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+
+            // Glowing live head dot
+            const lastZ =
+              maxStep < 24
+                ? 0.45 + 0.32 * Math.sin(maxStep * 0.55)
+                : maxStep < 42
+                  ? 0.7 + ((maxStep - 24) / 18) * 1.45
+                  : 2.15 + ((maxStep - 42) / 18) * 1.15;
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.beginPath();
+            ctx.arc(toX(maxStep), toY(Math.min(3.55, lastZ)), 6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          rafId = requestAnimationFrame(drawPopupFrame);
+        }
+
+        function openCardPopup(kind, opener) {
+          const cfg = DATA[kind];
+          if (!cfg) return;
+          activeKind = kind;
+          lastOpener = opener || null;
+          openTime = performance.now();
+
+          eyebrowEl.textContent = cfg.eyebrow;
+          titleEl.textContent = cfg.title;
+          subEl.textContent = cfg.sub;
+          jumpBtn.textContent = cfg.jumpText;
+
+          legendEl.innerHTML = "";
+          cfg.legend.forEach((item) => {
+            const sp = document.createElement("span");
+            sp.textContent = item;
+            legendEl.appendChild(sp);
+          });
+
+          stepsEl.innerHTML = "";
+          cfg.steps.forEach((st, idx) => {
+            const box = document.createElement("div");
+            box.className = "card-fs-step";
+            box.style.animationDelay = `${0.08 + idx * 0.08}s`;
+            const b = document.createElement("b");
+            b.textContent = st.t;
+            const p = document.createElement("p");
+            p.textContent = st.p;
+            box.appendChild(b);
+            box.appendChild(p);
+            stepsEl.appendChild(box);
+          });
+
+          fsModal.classList.remove("closing");
+          fsModal.classList.add("on");
+          document.body.style.overflow = "hidden";
+          if (!rafId) rafId = requestAnimationFrame(drawPopupFrame);
+          closeBtn.focus();
+        }
+
+        function closeCardPopup() {
+          if (!activeKind) return;
+          activeKind = null;
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          fsModal.classList.add("closing");
+          setTimeout(() => {
+            fsModal.classList.remove("on", "closing");
+            document.body.style.overflow = "";
+            if (lastOpener && typeof lastOpener.focus === "function") {
+              lastOpener.focus();
+            }
+          }, 210);
+        }
+
+        cards.forEach((btn) => {
+          btn.addEventListener("click", () => openCardPopup(btn.dataset.card, btn));
+        });
+        closeBtn.addEventListener("click", closeCardPopup);
+        closeBtn2.addEventListener("click", closeCardPopup);
+        jumpBtn.addEventListener("click", () => {
+          const targetSel = DATA[activeKind]?.jumpTarget;
+          closeCardPopup();
+          if (targetSel) {
+            setTimeout(() => {
+              const targetEl = document.querySelector(targetSel);
+              if (targetEl) targetEl.scrollIntoView({ behavior: "smooth" });
+            }, 230);
+          }
+        });
+        fsModal.addEventListener("click", (e) => {
+          if (e.target === fsModal) closeCardPopup();
+        });
+        addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && activeKind) closeCardPopup();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && activeKind && !rafId) {
+            rafId = requestAnimationFrame(drawPopupFrame);
+          }
+        });
       })();
       /* ---------- cinematic hero: loader, split title, 3D sculpture, glass panels, section glow ---------- */
       (() => {
