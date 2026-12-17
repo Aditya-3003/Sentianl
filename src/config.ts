@@ -38,7 +38,7 @@ export function getSettings(): Settings {
   const corsRaw =
     process.env.SENTINEL_CORS_ORIGINS && process.env.SENTINEL_CORS_ORIGINS.trim() !== ""
       ? process.env.SENTINEL_CORS_ORIGINS
-      : "http://127.0.0.1:3000,http://localhost:3000";
+      : "";
 
   cachedSettings = {
     apiHost: "0.0.0.0",
@@ -78,7 +78,9 @@ export interface DeltaRuntimeConfig {
 export function getGeminiRuntimeConfig(): GeminiRuntimeConfig {
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
   const rawModel = (process.env.GEMINI_MODEL ?? "").trim();
-  const model = rawModel || "gemini-2.5-flash";
+  const model = /^gemini-[a-z0-9._-]+$/i.test(rawModel)
+    ? rawModel
+    : "gemini-2.5-flash";
   return { apiKey, model };
 }
 
