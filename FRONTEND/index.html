@@ -895,11 +895,29 @@
         background: linear-gradient(90deg, #5be39a, #ffb347, #ff5f5f);
         z-index: 60;
       }
-      #crash {
+      #crash-dock {
         position: fixed;
         right: 18px;
         bottom: calc(18px + env(safe-area-inset-bottom, 0px));
         z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      #normalize {
+        background: rgba(14, 34, 24, 0.94);
+        color: #5be39a;
+        border: 1px solid rgba(91, 227, 154, 0.55);
+        font-weight: 700;
+        backdrop-filter: blur(8px);
+      }
+      #normalize:hover {
+        background: rgba(24, 54, 38, 0.96);
+        border-color: #5be39a;
+      }
+      #crash {
         background: #ff5f5f;
         color: #1a0505;
         font-weight: 700;
@@ -3388,8 +3406,11 @@ void main(){
         };
         $("#glog").innerHTML = "";
         $("#shift").disabled = false;
+        $("#gz").textContent = "0.0";
+        $("#gsv").textContent = "₹0";
         logG("Stream started. Bot sized at full lots.", "o");
         setSt();
+        if (typeof drawG === "function") drawG();
       }
       function setSt() {
         const s = $("#gs"),
@@ -5384,12 +5405,25 @@ void main(){
             "toast",
             "<b>Market gaps down 8% at the open.</b><br>Guard cuts size, then pauses the bot. Scroll to Divergence Guard to watch it.",
           ),
-          bt = mk("button", "crash", "⚡ Crash the market");
+          dock = mk("div", "crash-dock"),
+          nb = document.createElement("button"),
+          bt = document.createElement("button");
+        nb.id = "normalize";
+        nb.type = "button";
+        nb.textContent = "Normalize market";
+        bt.id = "crash";
+        bt.type = "button";
+        bt.textContent = "⚡ Crash the market";
+        dock.append(nb, bt);
         let mx = 0,
           my = 0,
           cx = 0,
           cy = 0,
           cursorRaf = 0,
+          crashFxRaf = 0,
+          shakeTimer = 0,
+          toastTimer = 0,
+          shiftTimer = 0,
           busy = false;
         addEventListener(
           "pointermove",
@@ -5424,15 +5458,56 @@ void main(){
           },
           { passive: true },
         );
+        function clearCrashEffects() {
+          clearTimeout(shakeTimer);
+          clearTimeout(toastTimer);
+          clearTimeout(shiftTimer);
+          if (crashFxRaf) {
+            cancelAnimationFrame(crashFxRaf);
+            crashFxRaf = 0;
+          }
+          document.body.classList.remove("shake");
+          ts.classList.remove("on");
+          const x = fx.getContext("2d");
+          if (x) x.clearRect(0, 0, fx.width, fx.height);
+          busy = false;
+        }
+        nb.onclick = () => {
+          clearCrashEffects();
+          gReset();
+          if (window.SA) {
+            window.SA.red = 0;
+            window.SA.flash = 0;
+          }
+          window.SAset && window.SAset("normal");
+          const afx = $("#alertfx");
+          if (afx) afx.style.opacity = "0";
+          const v1 = $("#vc1"),
+            v2 = $("#vc2");
+          if (v1) v1.getContext("2d")?.clearRect(0, 0, v1.width, v1.height);
+          if (v2) v2.getContext("2d")?.clearRect(0, 0, v2.width, v2.height);
+          const vp1 = $("#vp1"),
+            vp2 = $("#vp2"),
+            vd = $("#vd"),
+            vs2 = $("#vs2"),
+            vst = $("#vst");
+          if (vp1) vp1.textContent = "₹0";
+          if (vp2) vp2.textContent = "₹0";
+          if (vd) vd.textContent = "₹0";
+          if (vs2) vs2.textContent = "Running at full size";
+          if (vst) vst.textContent = "Step 0";
+          logG("Market normalized. Crash effects cleared and Guard reset.", "o");
+        };
         bt.onclick = () => {
           if (busy) return;
+          clearCrashEffects();
           busy = true;
           document.body.classList.add("shake");
-          setTimeout(() => document.body.classList.remove("shake"), 1400);
+          shakeTimer = setTimeout(() => document.body.classList.remove("shake"), 1400);
           ts.classList.add("on");
-          setTimeout(() => ts.classList.remove("on"), 4800);
+          toastTimer = setTimeout(() => ts.classList.remove("on"), 4800);
           gReset();
-          setTimeout(shiftNow, 400);
+          shiftTimer = setTimeout(shiftNow, 400);
           const x = fx.getContext("2d"),
             W = (fx.width = innerWidth),
             H = (fx.height = innerHeight),
@@ -5455,9 +5530,10 @@ void main(){
               x.fillRect(p.x - 1, p.y - 14, 2, p.h + 28);
             });
             x.globalAlpha = 1;
-            if (t - t0 < 3800) requestAnimationFrame(f);
+            if (t - t0 < 3800) crashFxRaf = requestAnimationFrame(f);
             else {
               x.clearRect(0, 0, W, H);
+              crashFxRaf = 0;
               busy = false;
             }
           })(t0);
