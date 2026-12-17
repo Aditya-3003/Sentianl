@@ -26,7 +26,7 @@ const app = express();
 app.use(
   cors({
     origin: settings.corsOrigins.length ? settings.corsOrigins : true,
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
     credentials: false,
   })
 );

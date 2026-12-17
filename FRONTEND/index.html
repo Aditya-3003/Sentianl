@@ -70,6 +70,9 @@
         transform: translateX(-50%);
         z-index: 5;
         display: flex;
+        align-items: center;
+        width: max-content;
+        max-width: calc(100vw - 24px);
         gap: 4px;
         padding: 5px;
         border: 1px solid var(--line);
@@ -84,6 +87,8 @@
         font-size: 14px;
         padding: 7px 16px;
         border-radius: 99px;
+        white-space: nowrap;
+        flex-shrink: 0;
         transition: background 0.2s;
       }
       nav a:hover,
@@ -434,46 +439,225 @@
         gap: 16px;
         min-width: 0;
       }
+      .ai-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(8, 10, 14, 0.65);
+        font-size: 12px;
+      }
+      .ai-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--fg);
+        min-width: 0;
+      }
+      .ai-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--ok);
+        box-shadow: 0 0 8px var(--ok);
+      }
+      .ai-dot.err {
+        background: var(--bad);
+        box-shadow: 0 0 8px var(--bad);
+      }
+      .ai-dot.busy {
+        background: var(--acc);
+        box-shadow: 0 0 10px var(--acc);
+      }
+      .ai-dot.listen {
+        background: #3ad7ff;
+        box-shadow: 0 0 10px #3ad7ff;
+      }
+      .ai-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .ai-actions button {
+        padding: 5px 10px;
+        font-size: 11px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--fg);
+      }
+      .ai-actions button.on {
+        border-color: #8dff3a;
+        background: rgba(141, 255, 58, 0.12);
+        color: #dcffbd;
+      }
+      .ai-actions button.warn {
+        border-color: rgba(255, 95, 95, 0.6);
+        color: #ffb4b4;
+      }
       .chips {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
       }
       .chips button {
         background: transparent;
         color: var(--fg);
         border: 1px solid var(--line);
+        font-size: 12px;
+        padding: 6px 11px;
       }
       .chips button.on {
         border-color: var(--acc);
         background: rgba(255, 179, 71, 0.14);
       }
+      .ai-log {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 220px;
+        max-height: 310px;
+        overflow-y: auto;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(8, 10, 14, 0.55);
+      }
+      .msg {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        max-width: 92%;
+        padding: 10px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        font-size: 14px;
+        line-height: 1.5;
+        color: #e3e8f0;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .msg.u {
+        align-self: flex-end;
+        background: rgba(141, 255, 58, 0.1);
+        border-color: rgba(141, 255, 58, 0.35);
+        color: #f3ffe9;
+      }
+      .msg.a {
+        align-self: flex-start;
+        background: var(--panel);
+      }
+      .msg.err {
+        align-self: flex-start;
+        background: rgba(45, 12, 14, 0.72);
+        border-color: rgba(255, 95, 95, 0.55);
+        color: #ffd0d0;
+      }
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--mute);
+      }
+      .msg-src {
+        color: #8dff3a;
+        font-size: 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .msg-replay {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--fg);
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+      .typing-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 2px;
+      }
+      .typing-dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #8dff3a;
+        opacity: 0.35;
+        animation: aiblink 1s infinite ease-in-out;
+      }
+      .typing-dots i:nth-child(2) {
+        animation-delay: 0.18s;
+      }
+      .typing-dots i:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+      @keyframes aiblink {
+        0%,
+        80%,
+        100% {
+          opacity: 0.25;
+          transform: scale(0.85);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+      }
       .inp {
         display: flex;
-        gap: 10px;
+        gap: 8px;
+        align-items: center;
       }
       .inp input {
         flex: 1;
         min-width: 0;
         font: inherit;
-        font-size: 15px;
+        font-size: 14px;
         color: var(--fg);
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid var(--line);
         border-radius: 99px;
-        padding: 10px 18px;
+        padding: 10px 16px;
       }
       .inp input:focus-visible {
         outline: 2px solid var(--acc);
       }
+      .voice-btn {
+        background: transparent;
+        color: var(--fg);
+        border: 1px solid var(--line);
+        padding: 10px 13px;
+        border-radius: 99px;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+      .voice-btn.listening {
+        border-color: #3ad7ff;
+        background: rgba(58, 215, 255, 0.16);
+        color: #bdf1ff;
+        box-shadow: 0 0 14px rgba(58, 215, 255, 0.35);
+      }
       .say {
-        min-height: 132px;
-        padding: 22px 24px;
+        min-height: 76px;
+        padding: 14px 16px;
         border: 1px solid var(--line);
         border-radius: 6px;
         background: var(--panel);
         backdrop-filter: blur(12px);
         color: #e3e8f0;
+        font-size: 13px;
+        line-height: 1.5;
+        display: none;
       }
       #story {
         width: 100%;
@@ -977,15 +1161,16 @@
         top: 22%;
         transform: translate(-50%, -20px);
         z-index: 46;
+        width: max-content;
+        max-width: min(560px, 90vw);
         padding: 16px 24px;
         border: 1px solid #ff5f5f;
         border-radius: 8px;
         background: rgba(20, 6, 6, 0.9);
         backdrop-filter: blur(10px);
         opacity: 0;
-        transition: 0.4s;
+        transition: opacity 0.4s, transform 0.4s;
         text-align: center;
-        max-width: 90vw;
         pointer-events: none;
       }
       #toast.on {
@@ -1935,15 +2120,15 @@
       }
 #alertfx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 50%,rgba(255,40,40,.55),rgba(120,0,0,.75));mix-blend-mode:color}
 #alertfx::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(255,50,50,.65)}
-nav.al{animation:npulse .7s ease-in-out infinite;border-color:rgba(255,95,95,.8)}
-nav.lk{border-color:rgba(91,227,154,.8);box-shadow:0 0 24px rgba(91,227,154,.35)}
+nav.alert{display:flex;animation:npulse .7s ease-in-out infinite;border-color:rgba(255,95,95,.8)}
+nav.lk{display:flex;border-color:rgba(91,227,154,.8);box-shadow:0 0 24px rgba(91,227,154,.35)}
 @keyframes npulse{50%{box-shadow:0 0 28px rgba(255,70,70,.8)}}
-#ecg{width:96px;height:28px;margin:0 8px 0 4px;align-self:center}
+#ecg{width:96px;height:28px;margin:0 8px 0 4px;align-self:center;flex-shrink:0}
 .tick{position:relative}
 .tk{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:700;letter-spacing:.14em;font-size:14px;z-index:2}
-body.m-alert .tk{display:flex;background:#b3141b;color:#fff;animation:fl .5s steps(2) infinite}
+body.m-alert .tk{display:flex;background:#b3141b;color:#fff;animation:tkfl .5s steps(2) infinite}
 body.m-lock .tk,body.m-pause .tk{display:flex;background:#0f4d2e;color:#bdf7d6}
-@keyframes fl{50%{background:#e02830}}
+@keyframes tkfl{50%{background:#e02830}}
 #sachip{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(8,9,12,.7);backdrop-filter:blur(12px);font-size:12px;letter-spacing:.08em}
 #sachip i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
 body.m-alert #sachip i{background:var(--bad);box-shadow:0 0 12px var(--bad)}
@@ -1962,7 +2147,7 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
 .vd{padding:18px 24px;border-top:1px solid var(--line);color:var(--mute);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 .vd b{color:var(--ok);font-size:clamp(28px,4vw,48px);font-weight:500}
 @media(max-width:700px){#ecg{display:none}#demo{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
-@media(prefers-reduced-motion:reduce){nav.al,body.m-alert .tk{animation:none}}
+@media(prefers-reduced-motion:reduce){nav.alert,body.m-alert .tk{animation:none}}
       .live-flow{display:flex;align-items:stretch;gap:10px;padding:12px 16px 16px;overflow-x:auto}
       .flow-step{flex:1 0 145px;position:relative;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);padding:12px;color:var(--mute);font-size:12px;transition:border-color .2s,background .2s,color .2s}
       .flow-step:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);z-index:1;color:var(--mute);font-size:17px}
@@ -2166,30 +2351,43 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
             </div>
             <div class="panel">
               <div class="pp on" data-p="ask">
-                <div class="chips">
-                  <button>I double my size after a loss</button
-                  ><button>I can’t tell which algo fits me</button
-                  ><button>My bot worked, then started losing</button
-                  ><button>Expiry day wipes out my week</button
-                  ><button>I switch my bot off after a loss</button>
+                <div class="ai-bar">
+                  <div class="ai-status">
+                    <span class="ai-dot" id="aiDot"></span>
+                    <span id="aiStatusText">Checking Sentinel AI…</span>
+                  </div>
+                  <div class="ai-actions">
+                    <button type="button" id="amute" title="Toggle voice output">🔊 Voice On</button>
+                    <button type="button" id="astopv" class="warn" style="display: none" title="Stop speaking">■ Stop</button>
+                    <button type="button" id="areset" title="Reset conversation">↺ Reset</button>
+                  </div>
                 </div>
+                <div class="chips" id="achips">
+                  <button type="button">What strategies and live metrics are in my database?</button>
+                  <button type="button">Why did BOT_DEMO_01 pause?</button>
+                  <button type="button">Explain Fit Passport safe lots and drawdown breach</button>
+                  <button type="button">How should I size a short strangle for expiry day?</button>
+                  <button type="button">Do I have any saved Fit Passport simulations yet?</button>
+                </div>
+                <div class="ai-log" id="alog" aria-live="polite" aria-label="Sentinel AI conversation history"></div>
                 <div class="inp">
+                  <button type="button" id="amic" class="voice-btn" title="Speak to Sentinel" aria-label="Start voice input">🎙</button>
                   <input
                     id="aq"
                     type="text"
-                    placeholder="Or describe it, e.g. I keep losing on Thursdays"
-                    aria-label="Describe your trading problem"
-                  /><button id="ab">Ask</button>
+                    maxlength="2000"
+                    placeholder="Ask anything about your Fit Passport, bots, or F&O risk…"
+                    aria-label="Ask Sentinel AI"
+                  />
+                  <button type="button" id="ab">Send</button>
                 </div>
-                <div class="say" id="say" aria-live="polite">
-                  Hi, I’m Sentinel. Tell me what keeps going wrong in your
-                  F&amp;O trading and I’ll show you why it happens.
-                </div>
+                <div class="say" id="say"></div>
                 <canvas
                   id="story"
+                  style="display: none"
                   aria-label="Equity without and with Sentinel"
                 ></canvas>
-                <ul class="fix" id="fix"></ul>
+                <ul class="fix" id="fix" style="display: none"></ul>
                 <div><button id="go" style="display: none"></button></div>
               </div>
               <div class="pp" data-p="over">
@@ -2249,10 +2447,9 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
             </div>
           </div>
           <p class="note">
-            Answers are scripted in this demo; a live version would read the
-            trader’s own AlgoHub trade data. Sentinel explains behaviour and
-            applies guardrails. It does not create strategies, backtest or
-            predict markets.
+            Powered by Google Gemini AI and grounded in live Fit Passport
+            database records. Sentinel explains behaviour, stored metrics, and
+            guardrails — it never fabricates missing records or predicts markets.
           </p>
         </div>
       </section>
@@ -2289,6 +2486,7 @@ body.m-lock #sachip i,body.m-pause #sachip i{background:var(--acc);box-shadow:0 
                   value="3" /><output id="lotso"></output
               ></label>
               <button id="rerun">Run 70 new futures</button>
+              <button type="button" class="g" id="exportCsv" disabled title="Export simulation Monte Carlo paths and summary metrics as CSV">⬇ Export CSV</button>
             </div>
             <p id="apiStatus" class="note" role="status" style="margin:0;padding:0 16px 12px">Connecting to Python backend…</p>
             <div class="live-flow" aria-label="Live data flow">
@@ -2807,7 +3005,82 @@ void main(){
       const mcC = $("#mc");
       let M = { paths: [], k: 0, cap: 0, lo: 0, hi: 1 },
         mcv = cv(mcC),
-        D = 120;
+        D = 120,
+        lastPassportSim = null;
+      const exportCsvBtn = $("#exportCsv");
+      function csvCell(v) {
+        if (v === null || v === undefined) return "";
+        if (typeof v === "number") return Number.isFinite(v) ? String(v) : "";
+        let s = String(v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+      function exportPassportCsv() {
+        if (!lastPassportSim || !lastPassportSim.paths.length) return;
+        const sim = lastPassportSim;
+        const rows = [];
+        rows.push(["FIT PASSPORT SUMMARY METRICS"].map(csvCell).join(","));
+        rows.push([
+          "run_id",
+          "generated_at",
+          "capital_inr",
+          "lots",
+          "horizon_days",
+          "paths_count",
+          "chance_drawdown_over_25_pct",
+          "median_equity_inr",
+          "worst_path_drawdown_pct",
+          "verdict",
+          "safe_lots",
+          "stop_level_inr",
+          "persisted",
+        ].map(csvCell).join(","));
+        rows.push([
+          sim.id ?? "",
+          sim.generatedAt,
+          sim.capital,
+          sim.lots,
+          sim.days,
+          sim.paths.length,
+          Number((sim.chance_drawdown_25 * 100).toFixed(2)),
+          sim.median_equity,
+          Number((sim.worst_drawdown * 100).toFixed(2)),
+          sim.verdict,
+          sim.safe_lots ?? "",
+          sim.stop_level_inr ?? "",
+          Boolean(sim.persisted),
+        ].map(csvCell).join(","));
+        rows.push("");
+        rows.push(["MONTE CARLO PATHS"].map(csvCell).join(","));
+        const dayCount = sim.paths[0]?.values?.length ? sim.paths[0].values.length - 1 : sim.days;
+        const dayHeaders = Array.from({ length: dayCount + 1 }, (_, i) => `day_${i}`);
+        rows.push([
+          "path_index",
+          "max_drawdown_pct",
+          "breached_25pct",
+          "ending_equity_inr",
+          ...dayHeaders,
+        ].map(csvCell).join(","));
+        sim.paths.forEach((p, idx) => {
+          const vals = Array.isArray(p.values) ? p.values : [];
+          const ending = vals.length ? vals[vals.length - 1] : "";
+          const ddPct = Number(((p.max_drawdown ?? 0) * 100).toFixed(2));
+          const breached = (p.max_drawdown ?? 0) > 0.25 ? "YES" : "NO";
+          rows.push([idx + 1, ddPct, breached, ending, ...vals].map(csvCell).join(","));
+        });
+        const blob = new Blob([rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `fit-passport-run-${sim.id ?? "sim"}-${sim.lots}lots.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      if (exportCsvBtn) {
+        exportCsvBtn.onclick = exportPassportCsv;
+      }
       async function runMC() {
         if (mcController) mcController.abort();
         mcController = new AbortController();
@@ -2816,6 +3089,7 @@ void main(){
           lots = +$("#lots").value;
         $("#capo").textContent = "₹" + cap / 1e5 + "L";
         $("#lotso").textContent = lots;
+        if (exportCsvBtn) exportCsvBtn.disabled = true;
         const status = $("#apiStatus");
         status.textContent = "Running simulation on Python backend…";
         setFlow(1, [0]);
@@ -2829,6 +3103,22 @@ void main(){
           if (requestId !== mcRequest) return;
           if (!response.ok) throw new Error((await response.json()).detail || "API request failed");
           const result = await response.json();
+          lastPassportSim = {
+            id: result.id ?? null,
+            generatedAt: new Date().toISOString(),
+            capital: cap,
+            lots,
+            days: D,
+            chance_drawdown_25: result.chance_drawdown_25,
+            median_equity: result.median_equity,
+            worst_drawdown: result.worst_drawdown,
+            verdict: result.verdict,
+            safe_lots: result.safe_lots,
+            stop_level_inr: result.stop_level_inr,
+            persisted: result.persisted,
+            paths: result.paths,
+          };
+          if (exportCsvBtn) exportCsvBtn.disabled = false;
           setFlow(result.persisted ? 3 : 2, [0,1,...(result.persisted ? [2] : [])], result.persisted ? [] : [2]);
           const P = result.paths.map((p) => ({ a: p.values, dd: p.max_drawdown }));
           M = { paths: P, k: rm ? D : 0, cap, lo: 0,
@@ -2850,6 +3140,7 @@ void main(){
           drawMC();
         } catch (error) {
           if (error.name === "AbortError" || requestId !== mcRequest) return;
+          if (exportCsvBtn) exportCsvBtn.disabled = !lastPassportSim;
           setFlow(1, [0], [1,2,3]);
           status.textContent = `Python backend unavailable: ${error.message}. Start it with the instructions in README.md.`;
         }
@@ -3155,6 +3446,7 @@ void main(){
           pe: 0,
           sp: 0,
           th: 0,
+          li: 0,
           typing: 0,
           px: 0,
           py: 0,
@@ -3906,9 +4198,10 @@ void main(){
             R.pe += (R.point - R.pe) * 0.07;
             R.sp += ((R.mode == "speak" ? 1 : 0) - R.sp) * 0.08;
             R.th += ((R.mode == "think" ? 1 : 0) - R.th) * 0.1;
-            o.rr += R.pe * (125 + 8 * Math.sin(t * 8));
+            R.li += ((R.mode == "listen" ? 1 : 0) - R.li) * 0.1;
+            o.rr += R.pe * (125 + 8 * Math.sin(t * 8)) + R.li * 10;
             o.ro = (o.ro || 0) + R.pe * 22;
-            o.re = (o.re || 0) + R.pe * (45 + 12 * Math.sin(t * 8));
+            o.re = (o.re || 0) + R.pe * (45 + 12 * Math.sin(t * 8)) + R.li * 24;
             o.lr += R.sp * (16 + 8 * Math.sin(t * 3));
             o.le = (o.le || 0) + R.sp * 28;
             const g = (k) => P[k] + (o[k] || 0),
@@ -3922,8 +4215,9 @@ void main(){
             }
             head.rotation.y = rad(g("hy") + (ty ? 30 : R.px * 30) * look);
             head.rotation.x = rad(
-              g("hp") + (ty ? 8 : R.py * 14) * look + nod - R.th * 6,
+              g("hp") + (ty ? 8 : R.py * 14) * look + nod - R.th * 6 + R.li * 5,
             );
+            head.rotation.z = rad(R.li * (7 + 2 * Math.sin(t * 2.5)));
             AL.sh.rotation.x = -rad(g("lr"));
             AL.sh.rotation.z = -rad(g("lo"));
             AR.sh.rotation.x = -rad(g("rr"));
@@ -3968,7 +4262,9 @@ void main(){
                     ? Math.sin(t * 20) > 0
                       ? 1
                       : 0.35
-                    : 0.9;
+                    : R.mode == "listen"
+                      ? 0.65 + 0.35 * Math.sin(t * 8)
+                      : 0.9;
             eyes.forEach((x) => {
               x.g.scale.y = open * (hp ? 0.45 : 1);
               x.e.material.opacity = pulse;
@@ -3977,13 +4273,19 @@ void main(){
                 x.e.material.color
                   .setHex(ACC)
                   .lerp(new T.Color(0x3ad7ff), (1 + Math.sin(t * 1.5)) / 2);
+              else if (R.mode == "listen")
+                x.e.material.color.setHex(0x3ad7ff);
+              else
+                x.e.material.color.setHex(ACC);
             });
             mL.emissiveIntensity = 1.5 + 0.5 * Math.sin(t * 2);
             spk.rotation.y = t * 0.04;
             spk.position.y = Math.sin(t * 0.4) * 0.12;
             logo.material.emissiveIntensity = sp
               ? 0.5 + 0.5 * Math.abs(Math.sin(t * 10))
-              : 0.5;
+              : R.mode == "listen"
+                ? 0.75 + 0.25 * Math.sin(t * 6)
+                : 0.5;
             if (ts - sT > 200) {
               sT = ts;
               ld = Math.min(
@@ -4042,225 +4344,501 @@ void main(){
             '<p style="position:absolute;inset:auto 16px 70px;color:#aab">The 3D engine could not load. Check your connection and reload.</p>',
           );
         }
-        let job = 0;
-        function speak(txt, cb) {
-          const id = ++job;
-          say.textContent = "";
-          R.mode = "speak";
-          let i = 0;
-          (function s() {
-            if (id != job) return;
-            i += 2;
-            say.textContent = txt.slice(0, i);
-            if (i < txt.length) setTimeout(s, rm ? 0 : 18);
-            else {
-              R.mode = "idle";
-              R.happy = performance.now() + 1500;
-              cb && cb();
-            }
-          })();
+        const alog = $("#alog"),
+          aiDot = $("#aiDot"),
+          aiStatusText = $("#aiStatusText"),
+          amute = $("#amute"),
+          astopv = $("#astopv"),
+          areset = $("#areset"),
+          amic = $("#amic"),
+          ab = $("#ab");
+
+        const SESSION_KEY = "sentinel_robot_session_id";
+        const MUTE_KEY = "sentinel_robot_muted";
+        let sessionId = localStorage.getItem(SESSION_KEY) || "";
+        let voiceMuted = localStorage.getItem(MUTE_KEY) === "1";
+        let inFlight = false;
+        let isSpeaking = false;
+        let isListening = false;
+        let healthLabel = "Checking Sentinel AI…";
+        let healthErr = false;
+        let recognition = null;
+        let speechJob = 0;
+
+        const GREETING =
+          "Hi, I’m Sentinel AI. Ask me about Fit Passport simulations, your stored strategies, BOT_DEMO_01 drift alerts, or any F&O risk question.";
+
+        function setRobotState(mode, label, dotClass) {
+          R.mode = mode;
+          aiDot.className = "ai-dot" + (dotClass ? " " + dotClass : "");
+          aiStatusText.textContent = label || healthLabel;
         }
-        const n = (i) => {
-          const s = Math.sin(i * 12.9898 + 7.3) * 43758.5453;
-          return s - Math.floor(s) - 0.5;
-        };
-        const SC = [
-          {
-            say: "That is revenge sizing. A loss makes the next trade feel like a chance to win it back, so lots go up just when the strategy’s edge has not changed. A short losing streak then costs far more than the strategy ever intended. Sentinel holds your bot to the size your Passport allows and only lets it grow when the strategy’s live record earns it, not when your last trade hurt.",
-            fix: [
-              "Passport sets a lot ceiling for your capital",
-              "Bot size follows rules, not mood",
-              "A manual size increase shows its worst-case drawdown first",
-            ],
-            l: ["doubling after losses", "size capped by Passport"],
-            s: [
-              (i) =>
-                i < 20 ? 3 + n(i) * 6 : i < 42 ? -9 + n(i) * 10 : -3 + n(i) * 6,
-              (i) =>
-                i < 20 ? 3 + n(i) * 6 : i < 42 ? -3 + n(i) * 6 : 2 + n(i) * 6,
-            ],
-          },
-          {
-            say: "Headline returns hide the path. Two traders can subscribe to the same algo and one has a calm quarter while the other hits a 30% drawdown, only because capital and lot size differ. Fit Passport replays the strategy’s live record at your size and shows the range of drawdowns you could sit through before you pay.",
-            fix: [
-              "One verdict: strong fit, oversized or mismatch",
-              "A safe lot size for your capital",
-              "A level at which to stop the subscription",
-            ],
-            l: ["₹1L at 8 lots", "₹5L at 3 lots"],
-            s: [(i) => -3 + n(i) * 22, (i) => 2 + n(i) * 8],
-            go: "Try ₹1L at 8 lots in the Fit Passport",
-            act: () => {
-              $("#cap").value = 1;
-              $("#lots").value = 8;
-              runMC();
-              $("#passport").scrollIntoView({ behavior: "smooth" });
-            },
-          },
-          {
-            say: "Strategies decay quietly. Slippage grows, the market regime changes, or too many people copy the same algo. Single bad days are normal, so you cannot just react to them. Divergence Guard scores your last 20 trades against what the strategy promised and acts only when the shortfall is statistically unusual.",
-            fix: [
-              "Early warning before the loss compounds",
-              "Half size first, pause second",
-              "A plain-language incident report",
-            ],
-            l: ["unwatched bot", "bot with the Guard"],
-            s: [
-              (i) => (i < 28 ? 3 + n(i) * 6 : -7 + n(i) * 9),
-              (i) => (i < 28 ? 3 + n(i) * 6 : i < 34 ? -7 + n(i) * 9 : 0),
-            ],
-            go: "Watch the Guard catch a regime shift",
-            act: () => {
-              gReset();
-              $("#guard").scrollIntoView({ behavior: "smooth" });
-              setTimeout(shiftNow, 2500);
-            },
-          },
-          {
-            say: "On expiry day option prices swing hard around gamma risk, and a bot tuned for ordinary days can lose a week of gains in minutes. Sentinel learns when each strategy leaks from its own live record, then shrinks size or pauses the bot automatically inside those windows.",
-            fix: [
-              "Expiry-day behaviour learned per strategy",
-              "Size shrinks inside the risky windows",
-              "You keep the quiet-day gains",
-            ],
-            l: ["full size on expiry", "Guard trims expiry size"],
-            s: [
-              (i) => (i % 10 == 9 ? -60 + n(i) * 10 : 6 + n(i) * 6),
-              (i) => (i % 10 == 9 ? -12 + n(i) * 4 : 6 + n(i) * 6),
-            ],
-          },
-          {
-            say: "This is the hardest call. A loss inside the normal range is just variance, and stopping then means you miss the recovery. A loss outside the range is a real warning. The Guard shows you which one you are looking at as a score, so the decision is not an emotional one.",
-            fix: [
-              "Score says normal variance or real drift",
-              "No more stopping at the bottom",
-              "The Guard pauses for you when it is real",
-            ],
-            l: [
-              "manual stop after the dip",
-              "stay in while the score is normal",
-            ],
-            s: [
-              (i) => (i < 25 ? 4 + n(i) * 6 : i < 32 ? -8 + n(i) * 6 : 0),
-              (i) =>
-                i < 25 ? 4 + n(i) * 6 : i < 32 ? -8 + n(i) * 6 : 5 + n(i) * 7,
-            ],
-          },
-        ];
-        let sid = 0;
-        function story(k) {
-          const c = $("#story");
-          c.style.opacity = 1;
-          const v = cv(c),
-            id = ++sid,
-            A = [0],
-            B = [0];
-          for (let i = 0; i < 60; i++) {
-            A.push(A[i] + SC[k].s[0](i));
-            B.push(B[i] + SC[k].s[1](i));
+
+        function refreshStatusBanner() {
+          if (isListening) {
+            setRobotState("listen", "Listening… speak now", "listen");
+          } else if (inFlight) {
+            setRobotState("think", "Thinking with Gemini & Fit Passport DB…", "busy");
+          } else if (isSpeaking) {
+            setRobotState("speak", "Speaking response…", "busy");
+          } else {
+            setRobotState("idle", healthLabel, healthErr ? "err" : "");
           }
-          const lo = Math.min(...A, ...B),
-            hi = Math.max(...A, ...B),
-            t0 = performance.now();
-          (function f(ts) {
-            if (id != sid) return;
-            const p = rm ? 1 : Math.min((ts - t0) / 1600, 1),
-              m = Math.floor(p * 60),
-              { x, w, h } = v,
-              X = (i) => 12 + (i / 60) * (w - 24),
-              Y = (a) => h - 28 - ((a - lo) / (hi - lo || 1)) * (h - 56);
-            x.clearRect(0, 0, w, h);
-            [
-              [A, "#ff5f5f"],
-              [B, "#5be39a"],
-            ].forEach(([s, col]) => {
-              x.beginPath();
-              for (let i = 0; i <= m; i++)
-                i ? x.lineTo(X(i), Y(s[i])) : x.moveTo(X(i), Y(s[i]));
-              x.strokeStyle = col;
-              x.lineWidth = 2.4;
-              x.stroke();
+        }
+
+        function updateVoiceButtons() {
+          amute.textContent = voiceMuted ? "🔇 Muted" : "🔊 Voice On";
+          amute.classList.toggle("on", !voiceMuted);
+          astopv.style.display = isSpeaking ? "" : "none";
+          amic.classList.toggle("listening", isListening);
+        }
+
+        function cleanForSpeech(text) {
+          return String(text || "")
+            .replace(/[`*_#>-]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+
+        function splitSpeechChunks(text) {
+          const clean = cleanForSpeech(text);
+          if (!clean) return [];
+          const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+          const chunks = [];
+          let current = "";
+          for (const s of sentences) {
+            if ((current + " " + s).trim().length > 180) {
+              if (current) chunks.push(current.trim());
+              current = s;
+            } else {
+              current = (current + " " + s).trim();
+            }
+          }
+          if (current) chunks.push(current);
+          return chunks;
+        }
+
+        function stopVoicePlayback() {
+          speechJob++;
+          isSpeaking = false;
+          if ("speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (_) {}
+          }
+          updateVoiceButtons();
+          refreshStatusBanner();
+        }
+
+        function speakReply(text, forceSpeak) {
+          stopVoicePlayback();
+          if (voiceMuted && !forceSpeak) return;
+          if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+            return;
+          }
+          const chunks = splitSpeechChunks(text);
+          if (!chunks.length) return;
+          const myJob = ++speechJob;
+          isSpeaking = true;
+          updateVoiceButtons();
+          refreshStatusBanner();
+
+          let idx = 0;
+          const speakNext = () => {
+            if (myJob !== speechJob || idx >= chunks.length) {
+              if (myJob === speechJob) {
+                isSpeaking = false;
+                R.happy = performance.now() + 1200;
+                updateVoiceButtons();
+                refreshStatusBanner();
+              }
+              return;
+            }
+            const utt = new SpeechSynthesisUtterance(chunks[idx++]);
+            utt.rate = 1.02;
+            utt.pitch = 1.0;
+            utt.lang = "en-US";
+            utt.onend = () => speakNext();
+            utt.onerror = () => {
+              if (myJob === speechJob) {
+                isSpeaking = false;
+                updateVoiceButtons();
+                refreshStatusBanner();
+              }
+            };
+            try {
+              window.speechSynthesis.speak(utt);
+            } catch (_) {
+              isSpeaking = false;
+              updateVoiceButtons();
+              refreshStatusBanner();
+            }
+          };
+          speakNext();
+        }
+
+        function appendMessage(msg) {
+          const card = document.createElement("div");
+          card.className = "msg " + (msg.role === "user" ? "u" : msg.error ? "err" : "a");
+
+          const body = document.createElement("div");
+          body.textContent = msg.content;
+          card.appendChild(body);
+
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+
+          const left = document.createElement("span");
+          const parts = [];
+          parts.push(msg.role === "user" ? "You" : "Sentinel");
+          if (msg.timestamp) {
+            const hhmm = String(msg.timestamp).slice(11, 16);
+            if (hhmm) parts.push(hhmm);
+          }
+          left.textContent = parts.join(" · ");
+          meta.appendChild(left);
+
+          const right = document.createElement("span");
+          right.style.display = "inline-flex";
+          right.style.alignItems = "center";
+          right.style.gap = "6px";
+
+          if (msg.used_database_context) {
+            const dbTag = document.createElement("span");
+            dbTag.className = "msg-src";
+            dbTag.textContent = "Live DB";
+            right.appendChild(dbTag);
+          }
+
+          if (msg.role === "assistant" && !msg.error) {
+            const replayBtn = document.createElement("button");
+            replayBtn.type = "button";
+            replayBtn.className = "msg-replay";
+            replayBtn.textContent = "▶ Speak";
+            replayBtn.onclick = () => speakReply(msg.content, true);
+            right.appendChild(replayBtn);
+          }
+
+          meta.appendChild(right);
+          card.appendChild(meta);
+          alog.appendChild(card);
+          alog.scrollTop = alog.scrollHeight;
+          return card;
+        }
+
+        function renderHistory(messages) {
+          alog.innerHTML = "";
+          if (!messages || !messages.length) {
+            appendMessage({
+              role: "assistant",
+              content: GREETING,
+              used_database_context: false,
             });
-            x.font = '12px "Space Grotesk"';
-            x.fillStyle = "#ff8a8a";
-            x.fillText(SC[k].l[0], 12, 16);
-            x.fillStyle = "#5be39a";
-            x.fillText(SC[k].l[1], 12, h - 8);
-            if (p < 1) requestAnimationFrame(f);
-          })(performance.now());
+            return;
+          }
+          messages.forEach((m) => appendMessage(m));
         }
-        function ask(k) {
-          const sc = SC[k];
-          camTo("head");
+
+        function showTypingBubble() {
+          const card = document.createElement("div");
+          card.className = "msg a";
+          card.id = "aiTyping";
+          const dots = document.createElement("div");
+          dots.className = "typing-dots";
+          dots.appendChild(document.createElement("i"));
+          dots.appendChild(document.createElement("i"));
+          dots.appendChild(document.createElement("i"));
+          const label = document.createElement("div");
+          label.className = "msg-meta";
+          label.textContent = "Sentinel is analyzing your question and live metrics…";
+          card.appendChild(dots);
+          card.appendChild(label);
+          alog.appendChild(card);
+          alog.scrollTop = alog.scrollHeight;
+          return card;
+        }
+
+        function removeTypingBubble() {
+          const existing = $("#aiTyping");
+          if (existing) existing.remove();
+        }
+
+        function collectUiContext() {
+          const capEl = $("#cap"),
+            lotsEl = $("#lots"),
+            satEl = $("#sat");
+          return {
+            passport_capital_inr: capEl ? Number(capEl.value) * 1e5 : undefined,
+            passport_lots: lotsEl ? Number(lotsEl.value) : undefined,
+            guard_status: satEl ? satEl.textContent : undefined,
+            active_section: "ask",
+          };
+        }
+
+        async function checkRobotHealth() {
+          try {
+            const res = await fetch("/api/v1/robot/health?verify=1");
+            const data = await res.json();
+            if (res.ok && data.gemini && data.gemini.configured && data.gemini.connected) {
+              healthErr = false;
+              healthLabel = `Connected · ${data.gemini.model}`;
+            } else {
+              healthErr = true;
+              healthLabel =
+                (data.gemini && data.gemini.message) ||
+                "Sentinel AI requires server configuration";
+            }
+          } catch (_) {
+            healthErr = true;
+            healthLabel = "Backend unreachable";
+          }
+          refreshStatusBanner();
+        }
+
+        async function loadRobotHistory() {
+          if (!sessionId) {
+            renderHistory([]);
+            return;
+          }
+          try {
+            const res = await fetch(
+              `/api/v1/robot/history?session_id=${encodeURIComponent(sessionId)}`,
+            );
+            if (!res.ok) {
+              renderHistory([]);
+              return;
+            }
+            const data = await res.json();
+            renderHistory(data.messages || []);
+          } catch (_) {
+            renderHistory([]);
+          }
+        }
+
+        async function sendQuestion(promptText) {
+          const q = String(promptText || "").trim();
+          if (!q || inFlight) return;
+
+          if (isListening && recognition) {
+            try {
+              recognition.stop();
+            } catch (_) {}
+          }
+          stopVoicePlayback();
+
           showTab("ask");
-          document
-            .querySelectorAll(".chips button")
-            .forEach((b, i) => b.classList.toggle("on", i == k));
-          $("#fix").innerHTML = "";
-          $("#story").style.opacity = 0;
-          sid++;
-          $("#go").style.display = "none";
-          R.mode = "think";
-          R.nod = performance.now();
-          job++;
-          say.textContent =
-            "Thinking through how this plays out for an F&O trader…";
-          setTimeout(
-            () =>
-              speak(sc.say, () => {
-                R.point = 1;
-                camTo("front");
-                setTimeout(() => (R.point = 0), 4200);
-                story(k);
-                $("#fix").innerHTML = sc.fix
-                  .map(
-                    (f, i) =>
-                      `<li style="animation-delay:${i * 0.25}s">${f}</li>`,
-                  )
-                  .join("");
-                if (sc.act) {
-                  const g = $("#go");
-                  g.textContent = sc.go;
-                  g.style.display = "";
-                  g.onclick = sc.act;
-                }
-              }),
-            rm ? 0 : 1300,
-          );
-        }
-        document
-          .querySelectorAll(".chips button")
-          .forEach((b, i) => (b.onclick = () => ask(i)));
-        const KW = [
-          /size|double|revenge|lots|win it back/i,
-          /fit|marketplace|which algo|subscribe|choose|pick/i,
-          /drift|decay|suddenly|stopped work|slippage|used to work|worked/i,
-          /expiry|thursday|tuesday|gamma|weekly/i,
-          /stop|pause|switch|panic|turn off|quit/i,
-        ];
-        function free() {
-          const q = aq.value.trim();
-          if (!q) return;
-          const k = KW.findIndex((r) => r.test(q));
+          camTo("head");
           aq.value = "";
           aq.blur();
-          if (k >= 0) ask(k);
-          else {
-            document
-              .querySelectorAll(".chips button")
-              .forEach((b) => b.classList.remove("on"));
-            R.nod = performance.now();
-            $("#fix").innerHTML = "";
-            $("#story").style.opacity = 0;
-            speak(
-              "I can explain five things well: sizing up after a loss, choosing an algo that fits you, a bot that stopped working, expiry days, and switching a bot off after a loss. Pick one above or use those words.",
-            );
+
+          appendMessage({
+            role: "user",
+            content: q,
+            timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, ""),
+          });
+
+          inFlight = true;
+          ab.disabled = true;
+          R.nod = performance.now();
+          refreshStatusBanner();
+          showTypingBubble();
+
+          try {
+            const res = await fetch("/api/v1/robot/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: q,
+                session_id: sessionId || undefined,
+                user_id: "USR_AARAV",
+                ui_context: collectUiContext(),
+              }),
+            });
+            const data = await res.json().catch(() => ({}));
+            removeTypingBubble();
+
+            if (!res.ok) {
+              const errMsg =
+                data.detail || `Request failed with status ${res.status}.`;
+              if (data.code === "MISSING_API_KEY" || data.code === "INVALID_API_KEY") {
+                healthErr = true;
+                healthLabel = errMsg;
+              }
+              appendMessage({
+                role: "assistant",
+                content: errMsg,
+                error: true,
+              });
+              inFlight = false;
+              ab.disabled = false;
+              refreshStatusBanner();
+              return;
+            }
+
+            if (data.session_id) {
+              sessionId = data.session_id;
+              localStorage.setItem(SESSION_KEY, sessionId);
+            }
+            healthErr = false;
+            healthLabel = `Connected · ${data.model || "Gemini"}`;
+
+            appendMessage({
+              role: "assistant",
+              content: data.reply,
+              timestamp: data.timestamp,
+              used_database_context: Boolean(data.used_database_context),
+            });
+
+            inFlight = false;
+            ab.disabled = false;
+            R.point = 1;
+            setTimeout(() => (R.point = 0), 2200);
+            camTo("front");
+            refreshStatusBanner();
+            speakReply(data.reply, false);
+          } catch (_) {
+            removeTypingBubble();
+            inFlight = false;
+            ab.disabled = false;
+            healthErr = true;
+            healthLabel = "Network error reaching Sentinel AI";
+            appendMessage({
+              role: "assistant",
+              content:
+                "Network error while contacting the Sentinel AI backend. Check your connection and try again.",
+              error: true,
+            });
+            refreshStatusBanner();
           }
         }
-        $("#ab").onclick = free;
-        aq.addEventListener("keydown", (e) => {
-          if (e.key == "Enter") free();
+
+        amute.onclick = () => {
+          voiceMuted = !voiceMuted;
+          localStorage.setItem(MUTE_KEY, voiceMuted ? "1" : "0");
+          if (voiceMuted) stopVoicePlayback();
+          updateVoiceButtons();
+        };
+
+        astopv.onclick = () => {
+          stopVoicePlayback();
+        };
+
+        areset.onclick = async () => {
+          stopVoicePlayback();
+          if (isListening && recognition) {
+            try {
+              recognition.stop();
+            } catch (_) {}
+          }
+          if (sessionId) {
+            try {
+              await fetch(
+                `/api/v1/robot/history?session_id=${encodeURIComponent(sessionId)}`,
+                { method: "DELETE" },
+              );
+            } catch (_) {}
+          }
+          sessionId = "";
+          localStorage.removeItem(SESSION_KEY);
+          document
+            .querySelectorAll("#achips button")
+            .forEach((b) => b.classList.remove("on"));
+          renderHistory([]);
+          R.nod = performance.now();
+          camTo("front");
+          refreshStatusBanner();
+        };
+
+        const SpeechRec =
+          window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          recognition = new SpeechRec();
+          recognition.lang = "en-US";
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 1;
+
+          recognition.onstart = () => {
+            isListening = true;
+            stopVoicePlayback();
+            camTo("head");
+            updateVoiceButtons();
+            refreshStatusBanner();
+          };
+          recognition.onresult = (event) => {
+            let transcript = "";
+            let isFinal = false;
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
+              if (event.results[i].isFinal) isFinal = true;
+            }
+            aq.value = transcript.trim();
+            if (isFinal && aq.value) {
+              isListening = false;
+              updateVoiceButtons();
+              sendQuestion(aq.value);
+            }
+          };
+          recognition.onerror = (event) => {
+            isListening = false;
+            updateVoiceButtons();
+            if (event.error === "not-allowed") {
+              appendMessage({
+                role: "assistant",
+                content:
+                  "Microphone access was blocked. Allow microphone permission in your browser or type your question below.",
+                error: true,
+              });
+            }
+            refreshStatusBanner();
+          };
+          recognition.onend = () => {
+            isListening = false;
+            updateVoiceButtons();
+            refreshStatusBanner();
+          };
+
+          amic.onclick = () => {
+            if (inFlight) return;
+            if (isListening) {
+              try {
+                recognition.stop();
+              } catch (_) {}
+            } else {
+              try {
+                recognition.start();
+              } catch (_) {}
+            }
+          };
+        } else {
+          amic.title = "Speech recognition is not supported in this browser";
+          amic.style.opacity = "0.55";
+          amic.onclick = () => {
+            appendMessage({
+              role: "assistant",
+              content:
+                "Voice input is not supported in this browser. Type your question in the box and I’ll still speak replies aloud.",
+              error: true,
+            });
+          };
+        }
+
+        document.querySelectorAll("#achips button").forEach((b) => {
+          b.onclick = () => {
+            document
+              .querySelectorAll("#achips button")
+              .forEach((btn) => btn.classList.toggle("on", btn === b));
+            sendQuestion(b.textContent);
+          };
         });
+
+        ab.onclick = () => sendQuestion(aq.value);
+        aq.addEventListener("keydown", (e) => {
+          if (e.key == "Enter") sendQuestion(aq.value);
+        });
+
+        updateVoiceButtons();
+        loadRobotHistory();
+        checkRobotHealth();
       })();
       /* ---------- gallery with edge bend and chromatic fringe ---------- */
       (() => {
@@ -5590,7 +6168,7 @@ void main(){
     if (m == "lock") SA.flash = 1;
     document.body.classList.remove("m-alert", "m-lock", "m-pause");
     if (m != "normal") document.body.classList.add("m-" + m);
-    $("nav").classList.toggle("al", m == "alert");
+    $("nav").classList.toggle("alert", m == "alert");
     $("nav").classList.toggle("lk", m == "lock" || m == "pause");
     $("#sat").textContent = M[m][0];
     $("#tk").textContent = M[m][1];

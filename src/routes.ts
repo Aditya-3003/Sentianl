@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
 import { getSettings } from "./config.ts";
+import * as robot from "./robot.ts";
 import * as services from "./services.ts";
 import { store } from "./store.ts";
 import type { BotInstance, Incident, StrategyReturn } from "./store.ts";
@@ -1079,6 +1080,97 @@ apiRouter.get("/me", (req: Request, res: Response) => {
     total_capital_inr: user.total_capital_inr,
     subscriptions: subs,
   });
+});
+
+// ---------------------------------------------------------------------------
+// AI Robot Assistant (/api/v1/robot/*)
+// ---------------------------------------------------------------------------
+apiRouter.get("/robot/health", async (req: Request, res: Response) => {
+  const verifyRaw = typeof req.query.verify === "string" ? req.query.verify.toLowerCase() : "";
+  const verifyUpstream = verifyRaw === "1" || verifyRaw === "true";
+  try {
+    const status = await robot.checkRobotHealth({ verifyUpstream });
+    res.json(status);
+  } catch (err) {
+    const classified = robot.classifyGeminiError(err, getSettings().geminiModel);
+    res.status(classified.statusCode).json({
+      detail: classified.message,
+      code: classified.code,
+    });
+  }
+});
+
+apiRouter.post("/robot/chat", async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const message = typeof body.message === "string" ? body.message : "";
+  const sessionId = typeof body.session_id === "string" ? body.session_id : undefined;
+  const userId = typeof body.user_id === "string" ? body.user_id : undefined;
+
+  let uiContext: robot.ClientUiContext | undefined;
+  if (body.ui_context && typeof body.ui_context === "object" && !Array.isArray(body.ui_context)) {
+    const rawCtx = body.ui_context as Record<string, unknown>;
+    uiContext = {
+      passport_capital_inr:
+        typeof rawCtx.passport_capital_inr === "number" &&
+        Number.isFinite(rawCtx.passport_capital_inr)
+          ? rawCtx.passport_capital_inr
+          : undefined,
+      passport_lots:
+        typeof rawCtx.passport_lots === "number" && Number.isFinite(rawCtx.passport_lots)
+          ? rawCtx.passport_lots
+          : undefined,
+      guard_status:
+        typeof rawCtx.guard_status === "string" ? rawCtx.guard_status.slice(0, 64) : undefined,
+      active_section:
+        typeof rawCtx.active_section === "string" ? rawCtx.active_section.slice(0, 64) : undefined,
+    };
+  }
+
+  const rateLimitKey = req.ip || sessionId || "default";
+
+  try {
+    const result = await robot.chatWithRobot({
+      message,
+      sessionId,
+      userId,
+      uiContext,
+      rateLimitKey,
+    });
+    res.json(result);
+  } catch (err) {
+    if (err instanceof robot.RobotServiceError) {
+      if (err.retryAfterSeconds) {
+        res.setHeader("Retry-After", String(err.retryAfterSeconds));
+      }
+      res.status(err.statusCode).json({
+        detail: err.message,
+        code: err.code,
+        retry_after_seconds: err.retryAfterSeconds ?? null,
+      });
+      return;
+    }
+    const classified = robot.classifyGeminiError(err, getSettings().geminiModel);
+    res.status(classified.statusCode).json({
+      detail: classified.message,
+      code: classified.code,
+    });
+  }
+});
+
+apiRouter.get("/robot/history", (req: Request, res: Response) => {
+  const sessionId =
+    typeof req.query.session_id === "string" ? req.query.session_id : undefined;
+  res.json(robot.getRobotHistory(sessionId));
+});
+
+apiRouter.delete("/robot/history", (req: Request, res: Response) => {
+  const sessionId =
+    typeof req.query.session_id === "string"
+      ? req.query.session_id
+      : typeof (req.body as { session_id?: unknown } | undefined)?.session_id === "string"
+        ? ((req.body as { session_id: string }).session_id)
+        : undefined;
+  res.json(robot.resetRobotHistory(sessionId));
 });
 
 // ---------------------------------------------------------------------------

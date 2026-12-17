@@ -1,5 +1,10 @@
 {
   "name": "Sentinel",
   "description": "Accountable algos for F&O traders — Fit Passport and Divergence Guard",
-  "requestFramePermissions": []
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

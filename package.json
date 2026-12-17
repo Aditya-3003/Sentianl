@@ -7,9 +7,11 @@
     "dev": "node server.ts",
     "build": "tsc --noEmit",
     "start": "node server.ts",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "validate:backend": "node scripts/validate_backend.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.11.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
