@@ -3,11 +3,15 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "node server.ts",
+    "dev": "tsx watch server.ts",
     "build": "tsc --noEmit",
-    "start": "node server.ts",
-    "lint": "tsc --noEmit"
+    "start": "tsx server.ts",
+    "lint": "tsc --noEmit",
+    "validate:backend": "tsx scripts/validate_backend.ts"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

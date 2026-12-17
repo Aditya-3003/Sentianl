@@ -268,45 +268,87 @@ export function signDeltaRequest(opts: {
     .digest("hex");
 }
 
+export interface DeltaTraceEntry {
+  at: string;
+  method: string;
+  path: string;
+  status: number | "ERR";
+  ms: number;
+  signed: boolean;
+}
+
+const DELTA_TRACE_LIMIT = 100;
+const deltaTrace: DeltaTraceEntry[] = [];
+
+function recordDeltaTrace(entry: DeltaTraceEntry): void {
+  if (deltaTrace.length >= DELTA_TRACE_LIMIT) {
+    deltaTrace.shift();
+  }
+  deltaTrace.push(entry);
+}
+
+export function getDeltaTrace(): DeltaTraceEntry[] {
+  return deltaTrace.slice(-25).reverse();
+}
+
 async function deltaFetchJson<T>(
   baseUrl: string,
   endpointPath: string,
   opts?: {
+    method?: "GET" | "POST";
     queryString?: string;
+    body?: string;
     auth?: { apiKey: string; apiSecret: string };
     timeoutMs?: number;
   }
 ): Promise<T> {
+  const method = opts?.method ?? "GET";
   const qs = opts?.queryString ?? "";
+  const reqBody = opts?.body ?? "";
+  const signed = Boolean(opts?.auth);
   const url = `${baseUrl}${endpointPath}${qs}`;
   const headers: Record<string, string> = {
     Accept: "application/json",
     "User-Agent": "sentinel-delta-desk/1.0",
   };
+  if (reqBody) {
+    headers["Content-Type"] = "application/json";
+  }
 
   if (opts?.auth) {
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const signature = signDeltaRequest({
       secret: opts.auth.apiSecret,
-      method: "GET",
+      method,
       timestamp,
       path: endpointPath,
       queryString: qs,
-      body: "",
+      body: reqBody,
     });
     headers["api-key"] = opts.auth.apiKey;
     headers["timestamp"] = timestamp;
     headers["signature"] = signature;
   }
 
+  const startedAt = Date.now();
+  const tracePath = `${endpointPath}${qs}`;
   let res: Response;
   try {
     res = await fetch(url, {
-      method: "GET",
+      method,
       headers,
+      ...(reqBody ? { body: reqBody } : {}),
       signal: AbortSignal.timeout(opts?.timeoutMs ?? 8000),
     });
   } catch (err) {
+    recordDeltaTrace({
+      at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+      method,
+      path: tracePath,
+      status: "ERR",
+      ms: Date.now() - startedAt,
+      signed,
+    });
     const msg = err instanceof Error ? err.message : String(err);
     throw new DeltaServiceError(
       `Failed to reach Delta Exchange (${endpointPath}): ${msg}`,
@@ -314,6 +356,15 @@ async function deltaFetchJson<T>(
       "DELTA_NETWORK_ERROR"
     );
   }
+
+  recordDeltaTrace({
+    at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    method,
+    path: tracePath,
+    status: res.status,
+    ms: Date.now() - startedAt,
+    signed,
+  });
 
   let body: unknown = null;
   try {
@@ -334,7 +385,7 @@ async function deltaFetchJson<T>(
       `HTTP ${res.status}`;
     if (res.status === 401 || res.status === 403) {
       throw new DeltaServiceError(
-        `Delta Exchange rejected credentials (${detail}). Verify DELTA_API_KEY, DELTA_API_SECRET, and DELTA_API_BASE_URL.`,
+        `Delta Exchange rejected credentials (${detail}). Verify DELTA_API_KEY, DELTA_API_SECRET, DELTA_API_BASE_URL, and ensure the server IP is whitelisted on the API key.`,
         res.status,
         "DELTA_AUTH_ERROR"
       );
@@ -515,6 +566,66 @@ export async function fetchDeltaOrderbook(
     asks,
     last_updated_at: lastUpdatedAt,
   };
+}
+
+export interface DeltaProduct {
+  id: number;
+  symbol: string;
+  description: string | null;
+  contract_type: string | null;
+  contract_value: number;
+  tick_size: number;
+}
+
+export async function fetchDeltaProduct(
+  baseUrl: string,
+  symbol: string
+): Promise<DeltaProduct | null> {
+  try {
+    const raw = await deltaFetchJson<{
+      success?: boolean;
+      result?: Record<string, unknown>;
+    }>(baseUrl, `/v2/products/${encodeURIComponent(symbol)}`);
+
+    const r = raw?.result;
+    if (!r || typeof r !== "object") return null;
+    const id = toNum(r.id);
+    if (id === null) return null;
+
+    return {
+      id,
+      symbol: typeof r.symbol === "string" ? r.symbol : symbol,
+      description: typeof r.description === "string" ? r.description : null,
+      contract_type: typeof r.contract_type === "string" ? r.contract_type : null,
+      contract_value: toNum(r.contract_value) ?? 0,
+      tick_size: toNum(r.tick_size) ?? 0,
+    };
+  } catch (err) {
+    if (err instanceof DeltaServiceError && err.statusCode === 404) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function placeDeltaOrder(
+  baseUrl: string,
+  auth: { apiKey: string; apiSecret: string },
+  payload: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  const raw = await deltaFetchJson<{
+    success?: boolean;
+    result?: Record<string, unknown>;
+  }>(baseUrl, "/v2/orders", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    auth,
+  });
+
+  if (raw?.result && typeof raw.result === "object") {
+    return raw.result;
+  }
+  return (raw as unknown as Record<string, unknown>) ?? {};
 }
 
 function calcEma(values: number[], period: number): Array<number | null> {

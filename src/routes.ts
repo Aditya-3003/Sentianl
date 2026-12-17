@@ -1,6 +1,11 @@
 import { Router } from "express";
 import type { Request, Response } from "express";
-import { getSettings, getVoiceRuntimeConfig, getGeminiRuntimeConfig } from "./config.ts";
+import {
+  getDeltaRuntimeConfig,
+  getGeminiRuntimeConfig,
+  getSettings,
+  getVoiceRuntimeConfig,
+} from "./config.ts";
 import * as delta from "./delta.ts";
 import * as robot from "./robot.ts";
 import * as services from "./services.ts";
@@ -1366,26 +1371,114 @@ uiApiRouter.get("/health", (_req: Request, res: Response) => {
   });
 });
 
-uiApiRouter.get("/market/snapshot", (req: Request, res: Response) => {
-  const symbol =
-    typeof req.query.symbol === "string" && req.query.symbol.trim()
-      ? req.query.symbol.trim().slice(0, 20)
-      : "BTCUSD";
-  const rawLimit = typeof req.query.limit === "string" ? Number(req.query.limit) : 60;
-  const limit = Number.isInteger(rawLimit) ? Math.min(365, Math.max(1, rawLimit)) : 60;
-
-  const snapshot = store.listMarketSnapshot(symbol, limit);
-  if (!snapshot.market.length) {
-    res.status(404).json({ detail: `No market data found for '${snapshot.symbol}'.` });
+uiApiRouter.get("/market/snapshot", async (req: Request, res: Response) => {
+  let symbol: string;
+  try {
+    symbol = delta.validateSymbol(req.query.symbol);
+  } catch (err) {
+    if (err instanceof delta.DeltaServiceError) {
+      res.status(err.statusCode).json({ detail: err.message, code: err.code });
+      return;
+    }
+    res.status(422).json({ detail: "Invalid symbol." });
     return;
   }
 
-  res.json(snapshot);
+  const rawLimit = typeof req.query.limit === "string" ? Number(req.query.limit) : 60;
+  const limit = Number.isInteger(rawLimit) ? Math.min(365, Math.max(1, rawLimit)) : 60;
+  const fetchedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const { baseUrl } = getDeltaRuntimeConfig();
+
+  let liveError: string | null = null;
+  try {
+    const candles = await delta.fetchDeltaCandles(baseUrl, symbol, "1d", limit + 25);
+    if (candles.length >= 2) {
+      const dailyReturns: number[] = candles.map((c, i) => {
+        if (i === 0) {
+          return c.open > 0 ? ((c.close - c.open) / c.open) * 100 : 0;
+        }
+        const prev = candles[i - 1].close;
+        return prev > 0 ? ((c.close - prev) / prev) * 100 : 0;
+      });
+
+      const annualVols: number[] = dailyReturns.map((_, i) => {
+        const winStart = Math.max(0, i - 19);
+        const win = dailyReturns.slice(winStart, i + 1);
+        if (win.length < 2) return 0;
+        return services.roundNum(services.stdev(win) * Math.sqrt(365), 2);
+      });
+
+      const rows = candles.map((c, i) => {
+        const vol = annualVols[i];
+        const lookStart = Math.max(1, i - 59);
+        const historyVols = annualVols.slice(lookStart, i + 1);
+        const leq = historyVols.filter((v) => v <= vol).length;
+        const pct =
+          historyVols.length > 1
+            ? services.roundNum((leq / historyVols.length) * 100, 1)
+            : 50;
+        return {
+          date: c.iso.slice(0, 10),
+          close: c.close,
+          iv_percentile: pct,
+          daily_return_pct: services.roundNum(dailyReturns[i], 3),
+          implied_vol_pct: vol,
+        };
+      });
+
+      const sliced = rows.slice(-limit);
+      const latest = sliced[sliced.length - 1];
+      const latestPct = latest.iv_percentile;
+      const regime =
+        latestPct >= 80 ? "High volatility" : latestPct <= 30 ? "Calm" : "Normal";
+
+      res.json({
+        symbol,
+        regime,
+        latest_date: latest.date,
+        market: sliced,
+        data_source: "delta-live",
+        fetched_at: fetchedAt,
+      });
+      return;
+    }
+    liveError = `Delta Exchange returned insufficient 1d candles (${candles.length}) for '${symbol}'.`;
+  } catch (err) {
+    liveError = err instanceof Error ? err.message : String(err);
+  }
+
+  const snapshot = store.listMarketSnapshot(symbol, limit);
+  if (!snapshot.market.length) {
+    res.status(502).json({
+      detail: liveError
+        ? `Market snapshot unavailable for '${symbol}': ${liveError}`
+        : `Market snapshot unavailable from Delta Exchange and offline store for '${symbol}'.`,
+    });
+    return;
+  }
+
+  res.json({
+    ...snapshot,
+    data_source: "offline-sample",
+    fetched_at: fetchedAt,
+  });
 });
 
-uiApiRouter.post("/passport/simulate", (req: Request, res: Response) => {
+uiApiRouter.post("/passport/simulate", async (req: Request, res: Response) => {
   const settings = getSettings();
   const body = (req.body ?? {}) as Record<string, unknown>;
+
+  let symbol: string;
+  try {
+    symbol = delta.validateSymbol(body.symbol);
+  } catch (err) {
+    if (err instanceof delta.DeltaServiceError) {
+      res.status(err.statusCode).json({ detail: err.message, code: err.code });
+      return;
+    }
+    res.status(422).json({ detail: "Invalid symbol." });
+    return;
+  }
 
   const capital = Number(body.capital);
   if (!Number.isFinite(capital) || capital <= 0 || capital > 10_000_000_000) {
@@ -1412,30 +1505,53 @@ uiApiRouter.post("/passport/simulate", (req: Request, res: Response) => {
   }
 
   const strategyId = "STRAT_BTC_STRANGLE";
-  const rows = store.listReturns(strategyId);
-  if (!rows.length) {
-    res.status(404).json({ detail: `No recorded returns found for '${strategyId}'.` });
-    return;
+  const { baseUrl } = getDeltaRuntimeConfig();
+  let returns: number[] = [];
+  let dataSource: "delta-live" | "offline-sample" = "offline-sample";
+
+  try {
+    const candles = await delta.fetchDeltaCandles(baseUrl, symbol, "1d", 365);
+    const liveReturns: number[] = [];
+    for (let i = 1; i < candles.length; i++) {
+      const prevClose = candles[i - 1].close;
+      if (prevClose > 0) {
+        liveReturns.push(((candles[i].close / prevClose) - 1) * 100);
+      }
+    }
+    if (liveReturns.length >= 60) {
+      returns = liveReturns;
+      dataSource = "delta-live";
+    }
+  } catch {
+    // Fall back to offline sample returns below
   }
 
-  const sim = services.simulateInteractivePassport(
-    rows.map((r) => r.daily_pnl_pct),
-    {
-      capital,
-      lots,
-      paths,
-      days,
-      ddLimit: settings.passportDdLimit,
-      strongFitMax: settings.passportStrongFitMax,
-      mismatchMin: settings.passportMismatchMin,
-      maxSafeLots: settings.passportMaxSafeLots,
+  if (returns.length < 60) {
+    const rows = store.listReturns(strategyId);
+    if (!rows.length) {
+      res.status(404).json({ detail: `No recorded returns found for '${strategyId}'.` });
+      return;
     }
-  );
+    returns = rows.map((r) => r.daily_pnl_pct);
+    dataSource = "offline-sample";
+  }
 
+  const sim = services.simulateInteractivePassport(returns, {
+    capital,
+    lots,
+    paths,
+    days,
+    ddLimit: settings.passportDdLimit,
+    strongFitMax: settings.passportStrongFitMax,
+    mismatchMin: settings.passportMismatchMin,
+    maxSafeLots: settings.passportMaxSafeLots,
+  });
+
+  const asOfDate = new Date().toISOString().slice(0, 10);
   const run = store.recordPassport({
     user_id: "USR_AARAV",
     strategy_id: strategyId,
-    as_of_date: rows[rows.length - 1].trade_date,
+    as_of_date: asOfDate,
     capital_inr: capital,
     allocated_capital_inr: capital,
     lots_evaluated: lots,
@@ -1448,7 +1564,7 @@ uiApiRouter.post("/passport/simulate", (req: Request, res: Response) => {
     verdict: sim.verdict,
     safe_lots: sim.safe_lots,
     stop_level_inr: sim.stop_level_inr,
-    observation_count: rows.length,
+    observation_count: returns.length,
     statistical_warning: null,
     model_version: settings.passportModelVersion,
   });
@@ -1456,6 +1572,9 @@ uiApiRouter.post("/passport/simulate", (req: Request, res: Response) => {
   res.json({
     id: run.passport_id,
     persisted: true,
+    symbol,
+    data_source: dataSource,
+    observations: returns.length,
     paths: sim.paths,
     chance_drawdown_25: sim.chance_drawdown_25,
     median_equity: sim.median_equity,

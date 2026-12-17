@@ -5,6 +5,7 @@ import cors from "cors";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { getSettings } from "./src/config.ts";
+import { liveRouter } from "./src/live.ts";
 import { apiRouter, uiApiRouter, VERSION } from "./src/routes.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -39,6 +40,7 @@ if (fs.existsSync(FRONTEND_DIR)) {
   app.use(express.static(FRONTEND_DIR));
 }
 
+app.use("/api/live", liveRouter);
 app.use("/api", uiApiRouter);
 app.use("/api/v1", apiRouter);
 
@@ -75,8 +77,9 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ detail: "Internal server error." });
 });
 
-app.listen(3000, "0.0.0.0", () => {
+const port = Number(process.env.PORT || process.env.SENTINEL_API_PORT) || 3000;
+app.listen(port, "0.0.0.0", () => {
   console.log(
-    `Sentinel API ${VERSION} listening on http://0.0.0.0:3000`
+    `Sentinel API ${VERSION} listening on http://0.0.0.0:${port}`
   );
 });
